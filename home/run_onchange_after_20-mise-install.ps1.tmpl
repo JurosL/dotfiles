@@ -1,0 +1,30 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Installs the CLI tools declared in ~/.config/mise/config.toml and hooks the
+# PowerShell profile. Re-run when the mise config changes: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+$ErrorActionPreference = 'Stop'
+
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+    Write-Host '[mise] Installing tools' -ForegroundColor Cyan
+    mise install --yes
+} else {
+    Write-Warning '[mise] mise not found, open a new terminal and run: chezmoi apply'
+}
+
+# Make every PowerShell profile (5.1 and 7) load the shared profile from the repo.
+# Profiles live under Documents, which OneDrive may redirect: resolve it at run time.
+$shared = Join-Path $HOME '.config\powershell\profile.ps1'
+$line = ". `"$shared`""
+$documents = [Environment]::GetFolderPath('MyDocuments')
+$profiles = @(
+    (Join-Path $documents 'PowerShell\Microsoft.PowerShell_profile.ps1'),
+    (Join-Path $documents 'WindowsPowerShell\Microsoft.PowerShell_profile.ps1')
+)
+foreach ($p in $profiles) {
+    New-Item -ItemType Directory -Force -Path (Split-Path $p) | Out-Null
+    if (-not (Test-Path $p) -or -not (Select-String -Path $p -SimpleMatch -Pattern $shared -Quiet)) {
+        Add-Content -Path $p -Value $line
+        Write-Host "[profile] Linked $p"
+    }
+}
+{{ end -}}

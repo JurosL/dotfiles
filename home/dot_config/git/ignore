@@ -1,0 +1,7 @@
+# Global gitignore (Git reads ~/.config/git/ignore by default).
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.terraform/
+*.tfplan

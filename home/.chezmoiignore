@@ -1,0 +1,18 @@
+# Files in the source directory that must never be written to $HOME.
+key.txt.age
+
+{{ if ne .chezmoi.os "windows" }}
+# Unix: no PowerShell profile.
+.config/powershell
+{{ else }}
+# Windows: no POSIX shell files.
+.zshrc
+.bashrc
+.config/shell/aliases.sh
+.config/shell/env.sh
+{{ end }}
+
+{{ if .ci }}
+# CI has no age identity: skip every encrypted file.
+.config/shell/secrets.env
+{{ end }}

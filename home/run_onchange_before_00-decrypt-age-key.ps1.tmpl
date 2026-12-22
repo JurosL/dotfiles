@@ -1,0 +1,15 @@
+{{- if and (eq .chezmoi.os "windows") (not .ci) (stat (joinPath .chezmoi.sourceDir "key.txt.age")) -}}
+# Decrypts the passphrase-protected age identity once per machine (Windows).
+$ErrorActionPreference = 'Stop'
+
+$dir = Join-Path $HOME '.config\chezmoi'
+$identity = Join-Path $dir 'key.txt'
+if (-not (Test-Path $identity)) {
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    Write-Host '[chezmoi] Enter the passphrase of the age identity (asked only once per machine).'
+    & {{ .chezmoi.executable | quote }} age decrypt --output $identity --passphrase {{ joinPath .chezmoi.sourceDir "key.txt.age" | quote }}
+    if ($LASTEXITCODE -ne 0) { throw 'age identity decryption failed' }
+    # Restrict the file to the current user.
+    icacls $identity /inheritance:r /grant:r "$($env:USERNAME):(R,W)" | Out-Null
+}
+{{ end -}}

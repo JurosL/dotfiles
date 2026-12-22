@@ -1,0 +1,34 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Installs Windows packages with winget. chezmoi re-runs this script only when its
+# rendered content changes (packages.yaml or answers). Compatible with PowerShell 5.1.
+$ErrorActionPreference = 'Stop'
+
+function Install-WingetPackage([string]$Id) {
+    winget list --id $Id --exact --accept-source-agreements *> $null
+    if ($LASTEXITCODE -eq 0) { Write-Host "[packages] $Id already installed"; return }
+    Write-Host "[packages] Installing $Id" -ForegroundColor Cyan
+    winget install --id $Id --exact --silent --accept-package-agreements --accept-source-agreements
+    if ($LASTEXITCODE -ne 0) { Write-Warning "winget failed for $Id (exit code $LASTEXITCODE)" }
+}
+
+$packages = @(
+{{- range .packages.winget }}
+    '{{ . }}'
+{{- end }}
+{{- if .gui }}
+{{- range .packages.winget_gui }}
+    '{{ . }}'
+{{- end }}
+{{- end }}
+{{- if .docker }}
+{{- range .packages.winget_docker }}
+    '{{ . }}'
+{{- end }}
+{{- end }}
+)
+
+foreach ($id in $packages) { Install-WingetPackage $id }
+
+# Refresh PATH so that the next scripts find mise.
+$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+{{ end -}}

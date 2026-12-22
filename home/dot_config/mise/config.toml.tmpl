@@ -1,0 +1,36 @@
+# Global mise configuration, deployed to ~/.config/mise/config.toml by chezmoi.
+# Docs: https://mise.jdx.dev/configuration.html
+# "latest" keeps the first version simple. Once the machine works, pin versions
+# (e.g. `mise use -g terraform@1.x`) and commit the result for reproducibility.
+
+[tools]
+# Kubernetes
+kubectl = "latest"
+helm = "latest"
+k9s = "latest"
+
+# Cloud and Infrastructure as Code
+terraform = "latest"
+aws-cli = "latest"
+
+# Secrets
+sops = "latest"
+age = "latest"
+
+# CLI utilities
+gh = "latest"
+jq = "latest"
+yq = "latest"
+just = "latest"
+starship = "latest"
+shellcheck = "latest"
+uv = "latest"
+{{- if ne .chezmoi.os "windows" }}
+
+# Ansible has no native Windows control node: use WSL on Windows.
+ansible = "latest"
+{{- end }}
+
+[settings]
+# Install missing tools automatically when a command is run in a project.
+auto_install = true

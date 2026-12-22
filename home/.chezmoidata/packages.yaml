@@ -1,0 +1,56 @@
+# System packages installed by the native package manager of each OS.
+# CLI tools that have a version (kubectl, terraform, helm...) are managed by mise:
+# see dot_config/mise/config.toml.tmpl.
+packages:
+  apt:
+    - git
+    - curl
+    - wget
+    - zsh
+    - unzip
+    - jq
+    - tmux
+    - ca-certificates
+    - gnupg
+    - build-essential
+    - openssh-client
+  dnf:
+    - git
+    - curl
+    - wget
+    - zsh
+    - unzip
+    - jq
+    - tmux
+    - ca-certificates
+    - gnupg2
+    - gcc
+    - make
+    - openssh-clients
+    - util-linux-user   # provides chsh
+  brew:
+    formulae:
+      - git
+      - curl
+      - wget
+      - zsh
+      - jq
+      - tmux
+      - coreutils
+      - gnupg
+    casks:          # only when data.gui is true
+      - wezterm
+      - visual-studio-code
+      - font-jetbrains-mono-nerd-font
+    docker_casks:   # only when data.docker is true
+      - docker-desktop
+  winget:
+    - Git.Git
+    - jdx.mise
+    - Microsoft.PowerShell
+  winget_gui:       # only when data.gui is true
+    - Microsoft.WindowsTerminal
+    - Microsoft.VisualStudioCode
+    - DEVCOM.JetBrainsMonoNerdFont
+  winget_docker:    # only when data.docker is true
+    - Docker.DockerDesktop

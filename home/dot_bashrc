@@ -1,0 +1,19 @@
+# ~/.bashrc - managed by chezmoi. Edit with: chezmoi edit ~/.bashrc
+
+# Non-interactive shells stop here.
+case $- in *i*) ;; *) return ;; esac
+
+[ -f /etc/bashrc ] && . /etc/bashrc
+[ -f "${HOME}/.config/shell/env.sh" ] && . "${HOME}/.config/shell/env.sh"
+[ -f "${HOME}/.config/shell/aliases.sh" ] && . "${HOME}/.config/shell/aliases.sh"
+
+HISTSIZE=50000
+HISTFILESIZE=50000
+HISTCONTROL=ignoreboth
+shopt -s histappend checkwinsize
+
+command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
+command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
+command -v kubectl >/dev/null 2>&1 && source <(kubectl completion bash)
+
+[ -f "${HOME}/.bashrc.local" ] && . "${HOME}/.bashrc.local"

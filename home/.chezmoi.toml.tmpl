@@ -1,0 +1,47 @@
+{{- /* Generated once by `chezmoi init`. Answers are stored in ~/.config/chezmoi/chezmoi.toml. */ -}}
+{{- $ci := or (env "CI") (env "DOTFILES_CI") | not | not -}}
+
+{{- $name := "JurosL" -}}
+{{- $email := "141718486+JurosL@users.noreply.github.com" -}}
+{{- $machine := "personal" -}}
+{{- $docker := true -}}
+{{- $gui := true -}}
+
+{{- if not $ci -}}
+{{-   $name = promptStringOnce . "name" "Git user.name" $name -}}
+{{-   $email = promptStringOnce . "email" "Git user.email" $email -}}
+{{-   $machine = promptChoiceOnce . "machine" "Machine type" (list "personal" "work" "server") $machine -}}
+{{-   $docker = promptBoolOnce . "docker" "Install Docker" $docker -}}
+{{-   $gui = promptBoolOnce . "gui" "Install GUI apps (terminal/editor/fonts)" $gui -}}
+{{- else -}}
+{{-   $docker = false -}}
+{{-   $gui = false -}}
+{{- end -}}
+
+{{- $hasAgeKey := stat (joinPath .chezmoi.sourceDir "key.txt.age") -}}
+# Persist the clone location: `bootstrap.sh --source <clone>` is not
+# remembered otherwise, and later `chezmoi apply/update` would look in the
+# default ~/.local/share/chezmoi. workingTree is the repo root (with .chezmoiroot).
+sourceDir = {{ .chezmoi.workingTree | quote }}
+{{- if and $hasAgeKey (not $ci) }}
+encryption = "age"
+{{- end }}
+
+[data]
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}
+    machine = {{ $machine | quote }}
+    docker = {{ $docker }}
+    gui = {{ $gui }}
+    ci = {{ $ci }}
+
+{{- if and $hasAgeKey (not $ci) }}
+
+[age]
+    identity = "~/.config/chezmoi/key.txt"
+    # Replace with the public key printed by `chezmoi age-keygen` (see docs/implementation.md).
+    recipient = "age1REPLACE_WITH_YOUR_PUBLIC_KEY"
+{{- end }}
+
+[diff]
+    exclude = ["scripts"]

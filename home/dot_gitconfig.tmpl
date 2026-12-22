@@ -1,0 +1,38 @@
+# ~/.gitconfig - managed by chezmoi (values come from `chezmoi init` answers).
+[user]
+	name = {{ .name }}
+	email = {{ .email }}
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = {{ if eq .chezmoi.os "windows" }}code --wait{{ else }}vim{{ end }}
+	autocrlf = {{ if eq .chezmoi.os "windows" }}true{{ else }}input{{ end }}
+
+[pull]
+	ff = only
+
+[push]
+	autoSetupRemote = true
+
+[fetch]
+	prune = true
+
+[alias]
+	st = status -sb
+	lg = log --oneline --graph --decorate
+	last = log -1 HEAD --stat
+
+[credential]
+{{- if eq .chezmoi.os "windows" }}
+	helper = manager
+{{- else if eq .chezmoi.os "darwin" }}
+	helper = osxkeychain
+{{- else }}
+	helper = cache --timeout=3600
+{{- end }}
+
+# Machine-specific overrides (e.g. a work identity), not tracked in Git.
+[include]
+	path = ~/.gitconfig.local

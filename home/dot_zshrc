@@ -1,0 +1,21 @@
+# ~/.zshrc - managed by chezmoi. Edit with: chezmoi edit ~/.zshrc
+
+[ -f "${HOME}/.config/shell/env.sh" ] && . "${HOME}/.config/shell/env.sh"
+[ -f "${HOME}/.config/shell/aliases.sh" ] && . "${HOME}/.config/shell/aliases.sh"
+
+# History
+HISTFILE="${HOME}/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
+
+# Completion
+autoload -Uz compinit && compinit -i
+
+# Tools (activated only if installed)
+command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
+command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
+command -v kubectl >/dev/null 2>&1 && source <(kubectl completion zsh)
+
+# Machine-specific overrides, not tracked in Git.
+[ -f "${HOME}/.zshrc.local" ] && . "${HOME}/.zshrc.local"

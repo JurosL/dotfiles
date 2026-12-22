@@ -1,0 +1,20 @@
+# SSH client config - managed by chezmoi. No keys here.
+# OpenSSH uses its default identity files; add IdentityFile lines per host if needed.
+
+Host github.com
+    HostName github.com
+    User git
+{{- if ne .chezmoi.os "windows" }}
+    AddKeysToAgent yes
+{{- end }}
+{{- if eq .chezmoi.os "darwin" }}
+    UseKeychain yes
+{{- end }}
+
+Host *
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+    HashKnownHosts yes
+
+# Machine-specific hosts, not tracked in Git.
+Include config.local

@@ -1,0 +1,15 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/bin/sh
+# Installs the CLI tools declared in ~/.config/mise/config.toml.
+# Re-run when that file changes: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+set -eu
+
+export PATH="${HOME}/.local/bin:${PATH}"
+if ! command -v mise >/dev/null 2>&1; then
+  echo "[mise] mise not found, skipping tool installation." >&2
+  exit 0
+fi
+echo "[mise] Installing tools"
+mise trust --yes "${HOME}/.config/mise/config.toml" >/dev/null 2>&1 || true
+mise install --yes
+{{ end -}}

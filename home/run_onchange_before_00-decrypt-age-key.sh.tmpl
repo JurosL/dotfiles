@@ -1,0 +1,14 @@
+{{- if and (ne .chezmoi.os "windows") (not .ci) (stat (joinPath .chezmoi.sourceDir "key.txt.age")) -}}
+#!/bin/sh
+# Decrypts the passphrase-protected age identity once per machine.
+# Pattern from the chezmoi FAQ (Encryption): https://www.chezmoi.io/user-guide/frequently-asked-questions/encryption/
+set -eu
+
+identity="${HOME}/.config/chezmoi/key.txt"
+if [ ! -f "${identity}" ]; then
+  mkdir -p "${HOME}/.config/chezmoi"
+  echo "[chezmoi] Enter the passphrase of the age identity (asked only once per machine)."
+  {{ .chezmoi.executable | quote }} age decrypt --output "${identity}" --passphrase {{ joinPath .chezmoi.sourceDir "key.txt.age" | quote }}
+  chmod 600 "${identity}"
+fi
+{{ end -}}

@@ -1,0 +1,11 @@
+# Never commit decrypted secrets or the decrypted age identity.
+key.txt
+secrets.env
+!secrets.env.example
+# TODO: add private key and dotenv patterns here (see docs/implementation.md, section "gitignore").
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

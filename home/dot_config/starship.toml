@@ -1,0 +1,21 @@
+# Starship prompt: https://starship.rs/config/
+add_newline = true
+command_timeout = 1000
+
+format = "$directory$git_branch$git_status$kubernetes$terraform$aws$cmd_duration$line_break$character"
+
+[directory]
+truncation_length = 3
+
+[kubernetes]
+disabled = false
+format = '[$symbol$context( \($namespace\))]($style) '
+
+[terraform]
+format = '[$symbol$workspace]($style) '
+
+[aws]
+format = '[$symbol($profile )(\($region\) )]($style)'
+
+[cmd_duration]
+min_time = 2000

@@ -1,0 +1,34 @@
+# Décisions techniques (ADR courts)
+
+## ADR-001 : chezmoi comme orchestrateur
+
+- Contexte : il faut un seul outil qui gère dotfiles, différences par OS, secrets et scripts, y compris sous Windows natif.
+- Options : GNU Stow (pas de Windows, pas de templates, pas de secrets), yadm (dépend de bash, Windows via WSL seulement), dépôt Git nu + scripts maison (tout à écrire), `mise bootstrap`, chezmoi.
+- Décision : chezmoi. Binaire unique, Windows natif, templates Go, chiffrement age intégré (pas besoin du binaire `age` pour déchiffrer), scripts `run_onchange_`, one-liner officiel.
+- Conséquence : il faut apprendre la convention de nommage (`dot_`, `private_`, `encrypted_`, `run_onchange_`).
+
+## ADR-002 : mise pour les outils CLI, gestionnaire natif pour le système
+
+- Contexte : kubectl, terraform, helm, aws-cli doivent avoir la même version partout ; Docker, zsh et les applications graphiques dépendent de l'OS.
+- Décision : mise (backends aqua et GitHub releases, multi-OS, sans root) pour les CLI ; apt, dnf, Homebrew et winget pour le reste.
+- Alternative écartée pour l'instant : `mise bootstrap` (paquets, dotfiles et services déclarés dans `mise.toml`). La fonction est documentée sur mise.jdx.dev, mais elle est plus récente que chezmoi, en particulier pour les secrets. À réévaluer : elle pourrait remplacer les scripts de paquets à terme.
+
+## ADR-003 : age plutôt que SOPS pour les fichiers du poste
+
+- age suffit pour chiffrer des fichiers entiers et chezmoi l'intègre nativement.
+- SOPS reste utile pour chiffrer des valeurs dans du YAML/JSON dans des projets (Kubernetes, Terraform) ; il est installé par mise et peut réutiliser la même identité age.
+
+## ADR-004 : clés SSH, une par machine (recommandé) ou chiffrées dans le dépôt
+
+- Plus sûr : générer une clé par machine et l'enregistrer sur GitHub. Une machine perdue se révoque seule.
+- Plus pratique : chiffrer une clé partagée avec `chezmoi add --encrypt`. Une fuite de la passphrase expose alors toutes les machines.
+- Décision par défaut : une clé par machine ; seule la configuration SSH est versionnée.
+
+## ADR-005 : versions "latest" au départ, épinglage ensuite
+
+- Les versions ne sont pas épinglées dans la première version pour ne pas figer des numéros non vérifiés.
+- Étape suivante : épingler avec `mise use -g outil@version`, puis committer, pour que deux machines aient exactement les mêmes versions.
+
+## ADR-006 : Ansible pas installé sous Windows
+
+- Ansible ne supporte pas Windows comme nœud de contrôle. Sous Windows, utiliser WSL (Ubuntu) et y lancer `bootstrap.sh`.

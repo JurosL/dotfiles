@@ -1,0 +1,68 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/bin/sh
+# Installs system packages. chezmoi re-runs this script only when its rendered
+# content changes, i.e. when .chezmoidata/packages.yaml or the answers change.
+set -eu
+
+log() { printf '\033[1;34m[packages]\033[0m %s\n' "$*"; }
+if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+
+{{ if eq .chezmoi.os "linux" -}}
+if command -v apt-get >/dev/null 2>&1; then
+  log "apt: installing system packages"
+  $SUDO apt-get update -y
+  $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y{{ range .packages.apt }} {{ . }}{{ end }}
+elif command -v dnf >/dev/null 2>&1; then
+  log "dnf: installing system packages"
+  $SUDO dnf install -y{{ range .packages.dnf }} {{ . }}{{ end }}
+else
+  echo "Unsupported package manager (expected apt-get or dnf)." >&2
+  exit 1
+fi
+
+{{ if .docker -}}
+if ! command -v docker >/dev/null 2>&1; then
+  # Docker's convenience script supports Debian, Ubuntu, Fedora, RHEL and CentOS.
+  # It is intended for development machines, which is the case here.
+  log "Installing Docker Engine (get.docker.com)"
+  curl -fsSL https://get.docker.com | $SUDO sh
+  $SUDO usermod -aG docker "$(id -un)" || true
+  if command -v systemctl >/dev/null 2>&1; then $SUDO systemctl enable --now docker || true; fi
+  log "Log out and back in for the docker group to take effect."
+fi
+{{- end }}
+{{- end }}
+
+{{ if eq .chezmoi.os "darwin" -}}
+if ! command -v brew >/dev/null 2>&1; then
+  if [ -x /opt/homebrew/bin/brew ]; then eval "$(/opt/homebrew/bin/brew shellenv)"; fi
+  if [ -x /usr/local/bin/brew ]; then eval "$(/usr/local/bin/brew shellenv)"; fi
+fi
+log "brew: installing formulae"
+brew install{{ range .packages.brew.formulae }} {{ . }}{{ end }}
+{{ if .gui -}}
+log "brew: installing GUI casks"
+brew install --cask{{ range .packages.brew.casks }} {{ . }}{{ end }}
+{{- end }}
+{{ if .docker -}}
+log "brew: installing Docker Desktop"
+brew install --cask{{ range .packages.brew.docker_casks }} {{ . }}{{ end }}
+{{- end }}
+{{- end }}
+
+# Install mise (tool manager) if missing: https://mise.jdx.dev
+if ! command -v mise >/dev/null 2>&1 && [ ! -x "${HOME}/.local/bin/mise" ]; then
+  log "Installing mise"
+  curl -fsSL https://mise.run | sh
+fi
+
+# Make zsh the login shell (skipped in CI and when already set).
+{{ if not .ci -}}
+zsh_path="$(command -v zsh || true)"
+if [ -n "${zsh_path}" ] && [ "$(basename "${SHELL:-}")" != "zsh" ]; then
+  log "Setting zsh as the default shell (your password may be requested)"
+  grep -qx "${zsh_path}" /etc/shells || echo "${zsh_path}" | $SUDO tee -a /etc/shells >/dev/null
+  chsh -s "${zsh_path}" || log "chsh failed: run 'chsh -s ${zsh_path}' manually."
+fi
+{{- end }}
+{{ end -}}

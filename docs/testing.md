@@ -1,0 +1,59 @@
+# Tester et utiliser le système sur une machine vierge
+
+Principe : ne jamais tester sur ta machine principale. Utilise un environnement jetable, du plus rapide au plus réaliste.
+
+## Niveau 1 : conteneurs Linux (2 à 5 minutes)
+
+Depuis le clone, avec Docker :
+
+```sh
+docker run --rm -it -e DOTFILES_CI=1 -v "$PWD:/src:ro" debian:stable sh -c \
+  'apt-get update && apt-get install -y git curl && cp -r /src /root/d && cd /root/d && sh ./bootstrap.sh'
+docker run --rm -it -e DOTFILES_CI=1 -v "$PWD:/src:ro" fedora:latest sh -c \
+  'dnf install -y git curl && cp -r /src /root/d && cd /root/d && sh ./bootstrap.sh'
+```
+
+`DOTFILES_CI=1` désactive les questions, Docker, les applications graphiques, `chsh` et les secrets. Pour tester le mode interactif, retire la variable.
+
+## Niveau 2 : CI GitHub Actions (à chaque push)
+
+`.github/workflows/ci.yml` lance shellcheck et PSScriptAnalyzer, puis le bootstrap complet sur Ubuntu, Debian, Fedora, macOS et Windows. Le job Windows est informatif (`continue-on-error`), car la présence de winget sur les runners hébergés a varié.
+
+## Niveau 3 : VM complète (test final avant de faire confiance au dépôt)
+
+| OS | Environnement jetable |
+|---|---|
+| Ubuntu / Fedora | Multipass (`multipass launch --name dot 24.04`), VirtualBox ou VM cloud |
+| Windows | Windows Sandbox (Windows Pro) ou VM d'évaluation Microsoft |
+| macOS | Seconde session utilisateur, VM UTM (Apple Silicon) ou runner CI |
+
+## Procédure sur une machine vierge réelle
+
+1. Prérequis : connexion internet ; compte utilisateur avec droit sudo (Linux/macOS) ou session Windows standard avec winget (App Installer à jour).
+2. Lance le one-liner du README pour ton OS.
+3. Réponds aux questions : identité Git (noreply GitHub par défaut), type de machine, Docker, applications graphiques.
+4. Saisis la passphrase age quand elle est demandée (une fois).
+5. Ouvre un nouveau terminal. Sous Linux, déconnecte-toi puis reconnecte-toi pour activer zsh et le groupe docker.
+6. Vérifie :
+
+   ```sh
+   chezmoi doctor
+   chezmoi verify --exclude scripts && echo OK
+   mise doctor && mise ls
+   kubectl version --client && terraform version && aws --version
+   git config user.email
+   ```
+
+7. SSH (recommandation ADR-004) : génère une clé dédiée à cette machine avec `ssh-keygen -t ed25519`, ajoute la clé publique sur GitHub avec `gh ssh-key add`, puis teste avec `ssh -T git@github.com`.
+8. Réglages propres à la machine : `~/.zshrc.local`, `~/.gitconfig.local`.
+
+## Dépannage
+
+| Symptôme | Cause probable | Action |
+|---|---|---|
+| `mise: command not found` après le bootstrap | PATH pas rechargé | Ouvrir un nouveau terminal |
+| Un outil mise échoue (limite de l'API GitHub) | Trop d'appels anonymes | Exporter un `GITHUB_TOKEN` en lecture seule, puis `mise install` |
+| `ansible` échoue au premier passage | uv pas encore disponible | Relancer `mise install` |
+| Script PowerShell bloqué | Politique d'exécution | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| `chezmoi: age: ... no identity` | Clé privée pas déchiffrée | `chezmoi init --apply`, puis saisir la passphrase |
+| Le script de paquets ne se relance pas | `run_onchange_` déjà exécuté avec le même contenu | `chezmoi state delete-bucket --bucket=entryState`, puis `chezmoi apply` |

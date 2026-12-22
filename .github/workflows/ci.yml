@@ -1,0 +1,92 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck bootstrap.sh
+        run: shellcheck bootstrap.sh
+      - name: PSScriptAnalyzer bootstrap.ps1
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $issues = Invoke-ScriptAnalyzer -Path bootstrap.ps1 -Severity Error
+          $issues | Format-Table
+          if ($issues) { exit 1 }
+
+  # Full bootstrap on a clean machine. DOTFILES_CI disables prompts, Docker,
+  # GUI apps, chsh and encrypted files (CI has no age identity).
+  bootstrap-unix:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu
+            os: ubuntu-latest
+            container: ""
+          - name: debian
+            os: ubuntu-latest
+            container: debian:stable
+          - name: fedora
+            os: ubuntu-latest
+            container: fedora:latest
+          - name: macos
+            os: macos-latest
+            container: ""
+    name: bootstrap (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container || null }}
+    env:
+      DOTFILES_CI: "1"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # avoids GitHub API rate limits in mise
+    steps:
+      - name: Install checkout prerequisites in containers
+        if: matrix.container != ''
+        run: |
+          if command -v apt-get >/dev/null; then apt-get update -y && apt-get install -y git curl ca-certificates sudo; fi
+          if command -v dnf >/dev/null; then dnf install -y git curl sudo; fi
+      - uses: actions/checkout@v4
+      - name: Run bootstrap.sh (local mode)
+        run: sh ./bootstrap.sh
+      - name: Verify
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          test -f "$HOME/.gitconfig"
+          test -f "$HOME/.zshrc"
+          test -f "$HOME/.config/mise/config.toml"
+          mise exec -- kubectl version --client
+          mise exec -- terraform version
+          mise exec -- aws --version
+          chezmoi verify --exclude scripts
+
+  bootstrap-windows:
+    needs: lint
+    runs-on: windows-latest
+    # winget availability on hosted runners has varied: keep this job informative.
+    continue-on-error: true
+    env:
+      DOTFILES_CI: "1"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run bootstrap.ps1 (local mode)
+        shell: powershell
+        run: .\bootstrap.ps1
+      - name: Verify
+        shell: powershell
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          if (-not (Test-Path "$HOME\.gitconfig")) { throw '.gitconfig missing' }
+          mise exec -- kubectl version --client
+          chezmoi verify --exclude scripts
