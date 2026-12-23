@@ -2,20 +2,45 @@
 # Docs: https://mise.jdx.dev/configuration.html
 # "latest" keeps the first version simple. Once the machine works, pin versions
 # (e.g. `mise use -g terraform@1.x`) and commit the result for reproducibility.
+# Windows support of every tool below was checked in the mise and aqua registries
+# on 2026-12-23 (see docs/devops-tools.md); Unix-only tools are excluded on Windows.
 
 [tools]
-# Kubernetes
+# Kubernetes and GitOps
 kubectl = "latest"
 helm = "latest"
+kustomize = "latest"
 k9s = "latest"
+kubectx = "latest"          # switch context
+kubens = "latest"           # switch namespace (separate package)
+stern = "latest"            # multi-pod log tailing
+argocd = "latest"
 
 # Cloud and Infrastructure as Code
-terraform = "latest"
 aws-cli = "latest"
+eksctl = "latest"
+terraform = "latest"
+terragrunt = "latest"
+vault = "latest"
 
 # Secrets
 sops = "latest"
 age = "latest"
+
+# Lint, format, validation and security scanning (used before any apply/merge)
+tflint = "latest"           # Terraform linter (provider-aware rules)
+terraform-docs = "latest"   # generate module documentation
+trivy = "latest"            # vulnerabilities and misconfigurations: images, IaC, k8s
+checkov = "latest"          # IaC policy checks (Terraform, k8s, Dockerfile, GitHub Actions)
+kubeconform = "latest"      # validate k8s manifests against schemas
+conftest = "latest"         # OPA/Rego policy tests on config files
+hadolint = "latest"         # Dockerfile linter
+actionlint = "latest"       # GitHub Actions workflow linter (mise suggests the arbitre fork, see docs/devops-tools.md)
+shellcheck = "latest"       # shell script linter
+shfmt = "latest"            # shell script formatter
+yamllint = "latest"         # YAML linter
+promtool = "latest"         # check Prometheus rules and configs
+pre-commit = "latest"       # run all of the above as Git hooks
 
 # CLI utilities
 gh = "latest"
@@ -23,12 +48,12 @@ jq = "latest"
 yq = "latest"
 just = "latest"
 starship = "latest"
-shellcheck = "latest"
-uv = "latest"
+uv = "latest"               # also used by mise to install the Python tools above
 {{- if ne .chezmoi.os "windows" }}
 
 # Ansible has no native Windows control node: use WSL on Windows.
 ansible = "latest"
+"pipx:ansible-lint" = "latest"
 {{- end }}
 
 [settings]

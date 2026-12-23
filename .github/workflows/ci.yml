@@ -14,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: shellcheck bootstrap.sh
-        run: shellcheck bootstrap.sh
+      - name: shellcheck
+        run: shellcheck bootstrap.sh home/dot_config/shell/aliases.sh home/dot_bash_profile
       - name: PSScriptAnalyzer bootstrap.ps1
         shell: pwsh
         run: |
@@ -68,6 +68,10 @@ jobs:
           mise exec -- kubectl version --client
           mise exec -- terraform version
           mise exec -- aws --version
+          mise exec -- vault version
+          mise exec -- tflint --version
+          mise exec -- trivy --version
+          mise exec -- checkov --version
           chezmoi verify --exclude scripts
 
   bootstrap-windows:
@@ -89,4 +93,11 @@ jobs:
           $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
           if (-not (Test-Path "$HOME\.gitconfig")) { throw '.gitconfig missing' }
           mise exec -- kubectl version --client
+          mise exec -- terraform version
+          mise exec -- vault version
+          mise exec -- tflint --version
+          mise exec -- trivy --version
+          mise exec -- checkov --version
+          if (-not (Test-Path "$HOME\.bashrc")) { throw '.bashrc missing (Git Bash support)' }
+          if ((git config --global core.autocrlf) -ne 'input') { throw 'core.autocrlf is not input' }
           chezmoi verify --exclude scripts

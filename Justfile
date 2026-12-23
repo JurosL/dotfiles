@@ -36,6 +36,7 @@ add-secret file:
 edit-secrets:
     chezmoi edit --apply ~/.config/shell/secrets.env
 
-# Lint shell scripts (requires shellcheck)
+# Lint the repository: shell scripts and GitHub Actions workflows
 lint:
-    shellcheck bootstrap.sh
+    shellcheck bootstrap.sh home/dot_config/shell/aliases.sh home/dot_bash_profile
+    actionlint

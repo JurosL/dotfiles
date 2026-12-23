@@ -27,8 +27,12 @@ if (Get-Command starship -ErrorAction SilentlyContinue) {
 Set-Alias -Name k -Value kubectl
 Set-Alias -Name tf -Value terraform
 Set-Alias -Name dot -Value chezmoi
+function tfp { terraform plan @args }
+function tfv { terraform validate @args }
+function tff { terraform fmt -recursive @args }
 function gs { git status -sb }
-function gl { git log --oneline --graph --decorate -20 }
+# Not "gl": it is a read-only built-in alias of Get-Location, and aliases win over functions.
+function glog { git log --oneline --graph --decorate -20 }
 
 # Machine-specific overrides, not tracked in Git.
 $local = Join-Path $HOME '.config\powershell\profile.local.ps1'

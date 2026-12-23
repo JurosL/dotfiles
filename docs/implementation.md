@@ -39,6 +39,8 @@ Le `.gitignore` livré ignore déjà `key.txt` et `secrets.env`. Le hook de séc
 
 ## 4. Ajouter un outil
 
+Avant d'ajouter un outil, vérifie sa prise en charge de Windows dans le registre de mise (`registry/<outil>.toml` du dépôt jdx/mise) et, pour un backend aqua, dans `supported_envs` du registre aqua. S'il n'existe pas sous Windows, place-le dans le bloc `if ne .chezmoi.os "windows"` de la config mise. Méthode et inventaire : [devops-tools.md](devops-tools.md).
+
 - Outil CLI : ajoute une ligne dans `home/dot_config/mise/config.toml.tmpl`, puis `chezmoi apply`. Le script mise se relance, car le hash de sa configuration a changé.
 - Paquet système : ajoute-le dans `home/.chezmoidata/packages.yaml` sous le bon gestionnaire, puis `chezmoi apply`.
 - Vérifie qu'un outil est dans le registre mise : `mise registry <outil>`.

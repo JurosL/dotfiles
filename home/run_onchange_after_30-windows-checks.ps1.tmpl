@@ -1,0 +1,59 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Windows system settings that a DevOps workstation needs but that require
+# administrator rights. Elevated session: fix them. Normal session: print the
+# command to run, never fail. Compatible with PowerShell 5.1.
+$ErrorActionPreference = 'Stop'
+
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator)
+
+function Write-Check([string]$Message) { Write-Host "[windows] $Message" -ForegroundColor Cyan }
+function Write-Todo([string]$Message, [string]$Command) {
+    Write-Warning "[windows] $Message"
+    Write-Host "           In an administrator PowerShell: $Command"
+}
+
+# 1. OpenSSH agent: Git uses Windows OpenSSH (core.sshCommand), whose agent is disabled by default.
+$agent = Get-Service -Name ssh-agent -ErrorAction SilentlyContinue
+if (-not $agent) {
+    Write-Todo 'OpenSSH client is not installed.' 'Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0'
+} elseif ($agent.StartType -eq 'Disabled' -or $agent.Status -ne 'Running') {
+    if ($isAdmin) {
+        Set-Service -Name ssh-agent -StartupType Automatic
+        Start-Service -Name ssh-agent
+        Write-Check 'ssh-agent service enabled and started'
+    } else {
+        Write-Todo 'ssh-agent service is not running.' 'Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent'
+    }
+} else {
+    Write-Check 'ssh-agent service running'
+}
+
+# 2. Long paths at the OS level (Git itself uses core.longpaths).
+$fs = 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem'
+$longPaths = (Get-ItemProperty -Path $fs -Name LongPathsEnabled -ErrorAction SilentlyContinue).LongPathsEnabled
+if ($longPaths -ne 1) {
+    if ($isAdmin) {
+        Set-ItemProperty -Path $fs -Name LongPathsEnabled -Value 1 -Type DWord
+        Write-Check 'Long paths enabled (LongPathsEnabled=1)'
+    } else {
+        Write-Todo 'Long paths are disabled.' "Set-ItemProperty '$fs' LongPathsEnabled 1 -Type DWord"
+    }
+} else {
+    Write-Check 'Long paths enabled'
+}
+
+# 3. WSL2 with a real Linux distribution: needed by Docker Desktop, Ansible and
+# Linux-only tooling. Installing it needs a reboot, so only detect and advise.
+$lxss = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss'
+$distros = @()
+if (Test-Path $lxss) {
+    $distros = @(Get-ChildItem $lxss | ForEach-Object { Get-ItemProperty $_.PSPath } |
+        Where-Object { $_.DistributionName -and $_.DistributionName -notlike 'docker-desktop*' -and $_.Version -eq 2 })
+}
+if ($distros.Count -gt 0) {
+    Write-Check ("WSL2 distribution(s): " + (($distros | ForEach-Object { $_.DistributionName }) -join ', '))
+} else {
+    Write-Todo 'No WSL2 Linux distribution found (Docker Desktop, Ansible and sandboxed tools need one).' 'wsl --install -d Ubuntu   (then reboot)'
+}
+{{ end -}}

@@ -1,0 +1,9 @@
+# shellcheck shell=bash
+# ~/.bash_profile - managed by chezmoi.
+# Login shells (SSH sessions, Git Bash on Windows, macOS terminals) read this file
+# and not ~/.bashrc: load ~/.profile, then ~/.bashrc, so every bash gets the same setup.
+
+# shellcheck source=/dev/null
+[ -f "${HOME}/.profile" ] && . "${HOME}/.profile"
+# shellcheck source=/dev/null
+[ -f "${HOME}/.bashrc" ] && . "${HOME}/.bashrc"

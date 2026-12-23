@@ -6,7 +6,7 @@ Bootstrap reproductible d'un poste de travail DevOps sur Linux (Debian/Ubuntu, F
 |---|---|---|
 | Orchestration, dotfiles, templates par OS | [chezmoi](https://www.chezmoi.io) | Applique le dépôt dans `$HOME`, lance les scripts d'installation |
 | Secrets | [age](https://age-encryption.org) (intégré à chezmoi) | Chiffre les fichiers sensibles stockés sur GitHub |
-| Outils CLI versionnés | [mise](https://mise.jdx.dev) | kubectl, helm, terraform, aws-cli, sops, gh, starship, ansible... |
+| Outils CLI versionnés | [mise](https://mise.jdx.dev) | kubectl, helm, argocd, terraform, terragrunt, aws-cli, vault, gh, et les outils de lint, validation et sécurité (tflint, trivy, checkov, kubeconform, hadolint, actionlint...) : voir [docs/devops-tools.md](docs/devops-tools.md) |
 | Paquets système | apt, dnf, Homebrew, winget | git, zsh, Docker, terminal, éditeur |
 
 ## Installation sur une machine vierge
@@ -73,5 +73,6 @@ Depuis un clone local : `./bootstrap.sh` ou `powershell -ExecutionPolicy Bypass 
 - [Architecture](docs/architecture.md)
 - [Décisions techniques](docs/decisions.md)
 - [Implémentation et mise en place des secrets](docs/implementation.md)
+- [Outils DevOps : inventaire, dry-run et lint](docs/devops-tools.md)
 - [Procédure de test sur machine vierge](docs/testing.md)
 - [Retour d'expérience](docs/lessons-learned.md)

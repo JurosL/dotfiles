@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Aliases shared by bash and zsh.
 
 alias ll='ls -lah'
@@ -14,6 +15,8 @@ alias kctx='kubectl config current-context'
 # Terraform
 alias tf='terraform'
 alias tfp='terraform plan'
+alias tfv='terraform validate'
+alias tff='terraform fmt -recursive'
 
 # Dotfiles
 alias dot='chezmoi'

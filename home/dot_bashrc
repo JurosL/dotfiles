@@ -3,6 +3,11 @@
 # Non-interactive shells stop here.
 case $- in *i*) ;; *) return ;; esac
 
+# Load once per shell: ~/.bash_profile and Debian's default ~/.profile both source
+# this file. The variable is not exported, so subshells still load it.
+[ -n "${__DOTFILES_BASHRC:-}" ] && return
+__DOTFILES_BASHRC=1
+
 [ -f /etc/bashrc ] && . /etc/bashrc
 [ -f "${HOME}/.config/shell/env.sh" ] && . "${HOME}/.config/shell/env.sh"
 [ -f "${HOME}/.config/shell/aliases.sh" ] && . "${HOME}/.config/shell/aliases.sh"

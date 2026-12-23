@@ -8,7 +8,16 @@
 
 [core]
 	editor = {{ if eq .chezmoi.os "windows" }}code --wait{{ else }}vim{{ end }}
-	autocrlf = {{ if eq .chezmoi.os "windows" }}true{{ else }}input{{ end }}
+	# input everywhere: commit LF, never convert to CRLF on checkout. With "true",
+	# scripts and Dockerfiles cloned on Windows break inside Linux containers.
+	# Repositories that really need CRLF declare it in their .gitattributes.
+	autocrlf = input
+{{- if eq .chezmoi.os "windows" }}
+	# Paths longer than 260 characters (node_modules, .terraform, deep repos).
+	longpaths = true
+	# Use Windows OpenSSH (and its ssh-agent service) instead of the ssh.exe bundled with Git.
+	sshCommand = C:/Windows/System32/OpenSSH/ssh.exe
+{{- end }}
 
 [pull]
 	ff = only
