@@ -68,16 +68,13 @@ jobs:
           - name: centos-stream10
             os: ubuntu-latest
             container: quay.io/centos/centos:stream10
-          - name: macos
-            os: macos-latest
-            container: ""
     name: bootstrap (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container || null }}
-    env:
+    env: &unix-env
       DOTFILES_CI: "1"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # avoids GitHub API rate limits in mise
-    steps:
+    steps: &unix-steps
       - name: Install checkout prerequisites in containers
         if: matrix.container != ''
         run: |
@@ -100,6 +97,15 @@ jobs:
           mise exec -- trivy --version
           mise exec -- checkov --version
           chezmoi verify --exclude scripts
+
+  # Manual only (Actions > ci > Run workflow, or `gh workflow run ci.yml`): macOS
+  # runners are sometimes unavailable and the job is cancelled after 15 min (ADR-011).
+  bootstrap-macos:
+    if: github.event_name == 'workflow_dispatch'
+    needs: lint
+    runs-on: macos-latest
+    env: *unix-env
+    steps: *unix-steps
 
   bootstrap-windows:
     needs: lint

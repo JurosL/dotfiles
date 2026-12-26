@@ -56,3 +56,10 @@
 - Contexte : Rocky Linux, AlmaLinux et CentOS Stream utilisent `dnf` comme Fedora, mais les images EL9 fournissent `curl-minimal`, en conflit avec le paquet `curl`.
 - Décision : `bootstrap.sh` n'installe `git` et `curl` que si la commande manque, et `curl` ne figure plus dans la liste `dnf`. Pas de `--allowerasing`, qui remplacerait des paquets du système.
 - CentOS/RHEL 7 est refusé avec un message explicite : fin de vie, et le script de paquets ne gérait déjà pas `yum`.
+
+## ADR-011 : job CI macOS lancé à la demande
+
+- Contexte : le 2026-12-26, sur 7 exécutions, le job macOS a réussi 5 fois (moins de 2 minutes, après 0 à 10 minutes d'attente) et a été annulé 2 fois après 15 minutes sans runner. La CI apparaissait alors en échec sans aucun bug.
+- macOS ne se teste pas en conteneur : un conteneur partage le noyau Linux de l'hôte. La licence d'Apple limite aussi les VM macOS au matériel Apple.
+- Décision : le job reste dans `ci.yml`, avec les mêmes étapes que Linux, mais ne tourne que sur `workflow_dispatch`.
+- Conséquence : une régression propre à macOS n'est plus détectée automatiquement. Lancer le job avant de fusionner un changement qui touche macOS.

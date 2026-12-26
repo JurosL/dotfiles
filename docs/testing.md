@@ -19,7 +19,16 @@ Pour la famille RHEL, remplace `fedora:latest` par `rockylinux/rockylinux:8`, `:
 
 ## Niveau 2 : CI GitHub Actions (à chaque push)
 
-`.github/workflows/ci.yml` lance shellcheck et PSScriptAnalyzer, puis le bootstrap complet sur Ubuntu 22.04/24.04/26.04, Debian stable et oldstable, Fedora, Rocky Linux 8/9/10, AlmaLinux 9, CentOS Stream 10, macOS et Windows. Le job Windows est bloquant et contrôle le code de sortie de chaque commande.
+`.github/workflows/ci.yml` lance shellcheck et PSScriptAnalyzer, puis le bootstrap complet sur Ubuntu 22.04/24.04/26.04, Debian stable et oldstable, Fedora, Rocky Linux 8/9/10, AlmaLinux 9, CentOS Stream 10 et Windows. Le job Windows est bloquant et contrôle le code de sortie de chaque commande.
+
+Le job macOS se lance à la demande (ADR-011), avant une version importante ou après un changement qui touche macOS (Homebrew, zsh, `bootstrap.sh`) :
+
+```sh
+gh workflow run ci.yml --ref <branche>
+gh run watch
+```
+
+S'il est annulé après 15 minutes sans aucune étape, aucun runner n'était disponible : `gh run rerun <id> --failed`.
 
 ## Niveau 3 : VM complète (test final avant de faire confiance au dépôt)
 
@@ -41,7 +50,14 @@ Depuis le clone, dans PowerShell, avec la fonctionnalité Windows Sandbox activ�
 
 - Rien n'est installé sur le poste : le clone est monté en lecture seule, y compris les changements non commités.
 - Journaux dans `%TEMP%\dotfiles-sandbox\<date>`. Les contrôles (`tests/verify-windows.ps1`) sont les mêmes que dans la CI.
-- Prévois environ 30 minutes, 12 Go libres sur le disque système et 4 Go de mémoire (`-MemoryInMB 3072` suffit). Le test s'arrête s'il reste moins de 5 Go.
+- Prévois environ 30 minutes et 4 Go de mémoire (`-MemoryInMB 3072` suffit). L'espace disque est rendu à la fermeture :
+
+  | Scénario | Espace consommé | Libre conseillé au départ |
+  |---|---|---|
+  | Sans applications graphiques | environ 7 Go (mesuré) | 15 Go |
+  | Avec applications graphiques | 8 à 10 Go (estimation) | 20 Go |
+
+- Le script refuse de démarrer sous 12 Go libres. En mode automatique, il s'arrête s'il reste moins de 5 Go ; en mode `-Interactive`, il ne surveille plus rien une fois lancé.
 - winget est absent de la sandbox : le script l'installe d'abord. La session y est administrateur, contrairement à un poste normal.
 - Limites : Docker Desktop, WSL2 et les redémarrages ne se testent pas dans la sandbox.
 
