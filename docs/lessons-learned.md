@@ -52,6 +52,13 @@ Après le correctif `checkov` ci-dessous, même test réussi (36 outils) sur `de
 - Leçon : cinq bootstraps en parallèle ont saturé la mémoire de Docker Desktop ; la copie du dépôt était incomplète et le test échouait pour une fausse raison. Se limiter à trois ou quatre et vérifier la copie.
 - `get.docker.com` reconnaît Rocky Linux et AlmaLinux (vérifié avec `--dry-run`, installation réelle non testée).
 
+## Premier bootstrap Windows réel en CI, 2026-12-26
+
+- Bootstrap complet réussi sur `windows-latest`, 34 outils installés par mise.
+- Bug : `checkov` s'installait mais ne démarrait pas (`No module named 'checkov'`). Le `checkov.cmd` du paquet lance le premier `python` du PATH, pas celui de son environnement. Correctif : un `postinstall` mise réécrit ce lanceur après chaque installation.
+- Le job était pourtant vert : PowerShell ne s'arrête pas quand une commande native échoue au milieu d'un script. Chaque commande passe maintenant par `Invoke-Checked`, et le job est bloquant.
+- Leçon : un job vert ne prouve que ce qu'il contrôle. Lire le journal du premier passage.
+
 ## À compléter après le premier test en VM
 
 - Temps total mesuré :

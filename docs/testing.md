@@ -19,7 +19,7 @@ Pour la famille RHEL, remplace `fedora:latest` par `rockylinux/rockylinux:8`, `:
 
 ## Niveau 2 : CI GitHub Actions (à chaque push)
 
-`.github/workflows/ci.yml` lance shellcheck et PSScriptAnalyzer, puis le bootstrap complet sur Ubuntu 22.04/24.04/26.04, Debian stable et oldstable, Fedora, Rocky Linux 8/9/10, AlmaLinux 9, CentOS Stream 10, macOS et Windows. Le job Windows est informatif (`continue-on-error`), car la présence de winget sur les runners hébergés a varié.
+`.github/workflows/ci.yml` lance shellcheck et PSScriptAnalyzer, puis le bootstrap complet sur Ubuntu 22.04/24.04/26.04, Debian stable et oldstable, Fedora, Rocky Linux 8/9/10, AlmaLinux 9, CentOS Stream 10, macOS et Windows. Le job Windows est bloquant et contrôle le code de sortie de chaque commande.
 
 ## Niveau 3 : VM complète (test final avant de faire confiance au dépôt)
 
