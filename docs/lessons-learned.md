@@ -68,6 +68,11 @@ Bootstrap réussi en 20 minutes (Windows vierge, 3 Go de mémoire), 34 outils mi
 - Le client OpenSSH est absent de la sandbox : le script de vérifications le signale, sans l'installer.
 - Leçon : un runner CI n'est pas une machine vierge ; winget et la politique d'exécution y sont déjà configurés.
 
+## Job macOS instable en CI, 2026-12-26
+
+- Le job macOS était annulé quand aucun runner n'était libre, ce qui mettait `main` en rouge sans bug. Il se lance maintenant à la demande (ADR-011).
+- Leçon : regarder si un job a exécuté des étapes avant de chercher un bug. Zéro étape = problème de runner, pas de code.
+
 ## À compléter après le premier test en VM
 
 - Temps total mesuré :

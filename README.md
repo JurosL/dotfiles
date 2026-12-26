@@ -48,7 +48,7 @@ Depuis un clone local : `./bootstrap.sh` ou `powershell -ExecutionPolicy Bypass 
 ├── Justfile                         # commandes quotidiennes
 ├── secrets.env.example              # modèle des variables secrètes (valeurs factices)
 ├── .chezmoiroot                     # indique à chezmoi que la source est dans home/
-├── .github/workflows/ci.yml         # test du bootstrap sur Ubuntu, Debian, Fedora, famille RHEL, macOS, Windows
+├── .github/workflows/ci.yml         # test du bootstrap sur Ubuntu, Debian, Fedora, famille RHEL, Windows ; macOS à la demande
 ├── docs/                            # architecture, décisions, implémentation, tests
 └── home/                            # = $HOME (convention de nommage chezmoi)
     ├── .chezmoi.toml.tmpl           # questions posées à l'init + config age

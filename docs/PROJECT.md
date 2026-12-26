@@ -14,8 +14,8 @@ Rendre un poste de travail DevOps opérationnel en moins d'une heure, sans inter
 
 1. [x] Structure du dépôt, scripts de bootstrap, dotfiles de base, CI.
 2. [ ] Créer l'identité age et chiffrer `secrets.env`.
-3. [ ] Publier le dépôt sur GitHub (public, sans aucun secret en clair) et vérifier la CI.
-4. [ ] Test en VM Windows et en VM Ubuntu ; chronométrer. Windows Sandbox : fait le 2026-12-26 en mode automatique (20 min) ; restent le mode interactif, les applications graphiques et la VM Ubuntu.
+3. [x] Publier le dépôt sur GitHub (public, sans aucun secret en clair) et vérifier la CI. Fait le 2026-12-26.
+4. [ ] Test en VM Windows et en VM Ubuntu ; chronométrer. Windows Sandbox : fait le 2026-12-26 en mode automatique (20 min) ; restent le mode interactif et les applications graphiques (reportés : 20 Go libres nécessaires) et la VM Ubuntu.
 5. [ ] Épingler les versions des outils mise.
 6. [ ] Article LinkedIn ou blog : "Mon poste DevOps en une commande : chezmoi + mise + age".
 
