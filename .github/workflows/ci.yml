@@ -104,8 +104,6 @@ jobs:
   bootstrap-windows:
     needs: lint
     runs-on: windows-latest
-    # winget availability on hosted runners has varied: keep this job informative.
-    continue-on-error: true
     env:
       DOTFILES_CI: "1"
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -118,13 +116,22 @@ jobs:
         shell: powershell
         run: |
           $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          # PowerShell does not stop when a native command fails: check every exit code.
+          function Invoke-Checked([string]$Command) {
+              Write-Host "> $Command"
+              $global:LASTEXITCODE = 0
+              Invoke-Expression $Command
+              if ($LASTEXITCODE -ne 0) { throw "'$Command' failed (exit code $LASTEXITCODE)" }
+          }
           if (-not (Test-Path "$HOME\.gitconfig")) { throw '.gitconfig missing' }
-          mise exec -- kubectl version --client
-          mise exec -- terraform version
-          mise exec -- vault version
-          mise exec -- tflint --version
-          mise exec -- trivy --version
-          mise exec -- checkov --version
           if (-not (Test-Path "$HOME\.bashrc")) { throw '.bashrc missing (Git Bash support)' }
           if ((git config --global core.autocrlf) -ne 'input') { throw 'core.autocrlf is not input' }
-          chezmoi verify --exclude scripts
+          $missing = mise ls --missing --no-header
+          if ($LASTEXITCODE -ne 0 -or $missing) { throw "mise tools missing: $missing" }
+          Invoke-Checked 'mise exec -- kubectl version --client'
+          Invoke-Checked 'mise exec -- terraform version'
+          Invoke-Checked 'mise exec -- vault version'
+          Invoke-Checked 'mise exec -- tflint --version'
+          Invoke-Checked 'mise exec -- trivy --version'
+          Invoke-Checked 'mise exec -- checkov --version'
+          Invoke-Checked 'chezmoi verify --exclude scripts'

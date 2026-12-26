@@ -33,7 +33,13 @@ terraform-docs = "latest"   # generate module documentation
 trivy = "latest"            # vulnerabilities and misconfigurations: images, IaC, k8s
 # IaC policy checks (Terraform, k8s, Dockerfile, GitHub Actions). Python is pinned for this
 # tool only: its pycares dependency has no prebuilt wheel for Python 3.15 (Fedora 45).
+{{- if eq .chezmoi.os "windows" }}
+# On Windows, the checkov.cmd shipped by the package runs the first python found in PATH
+# instead of its own environment: replace it after each install.
+checkov = { version = "latest", install_env = { UV_PYTHON = "3.13" }, postinstall = '(echo @"%~dp0..\checkov\Scripts\python.exe" -m checkov.main %*) > "%MISE_TOOL_INSTALL_PATH%\bin\checkov.cmd"' }
+{{- else }}
 checkov = { version = "latest", install_env = { UV_PYTHON = "3.13" } }
+{{- end }}
 kubeconform = "latest"      # validate k8s manifests against schemas
 conftest = "latest"         # OPA/Rego policy tests on config files
 hadolint = "latest"         # Dockerfile linter
