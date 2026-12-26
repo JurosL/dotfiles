@@ -59,6 +59,15 @@ Après le correctif `checkov` ci-dessous, même test réussi (36 outils) sur `de
 - Le job était pourtant vert : PowerShell ne s'arrête pas quand une commande native échoue au milieu d'un script. Chaque commande passe maintenant par `Invoke-Checked`, et le job est bloquant.
 - Leçon : un job vert ne prouve que ce qu'il contrôle. Lire le journal du premier passage.
 
+## Premier bootstrap dans Windows Sandbox, 2026-12-26
+
+Bootstrap réussi en 20 minutes (Windows vierge, 3 Go de mémoire), 34 outils mise, tous les contrôles OK. Deux bugs invisibles en CI, corrigés :
+
+- Lancé avec `-ExecutionPolicy Bypass`, comme le demande le README, `bootstrap.ps1` s'arrêtait tout de suite : `Set-ExecutionPolicy -Scope CurrentUser` enregistre le réglage, mais signale une erreur quand une politique plus spécifique est active. Cette erreur précise est maintenant ignorée.
+- La source winget `msstore` était en erreur (`0x8a15003b`), et winget refusait alors d'installer un paquet pourtant trouvé dans la source `winget`. Les commandes utilisent maintenant `--source winget`.
+- Le client OpenSSH est absent de la sandbox : le script de vérifications le signale, sans l'installer.
+- Leçon : un runner CI n'est pas une machine vierge ; winget et la politique d'exécution y sont déjà configurés.
+
 ## À compléter après le premier test en VM
 
 - Temps total mesuré :

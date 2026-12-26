@@ -27,14 +27,15 @@ function Update-SessionPath {
     $env:Path = "$machine;$user"
 }
 
+# --source winget: a failing msstore source must not block the installation.
 function Install-WingetPackage([string]$Id) {
-    winget list --id $Id --exact --accept-source-agreements *> $null
+    winget list --id $Id --exact --source winget --accept-source-agreements *> $null
     if ($LASTEXITCODE -eq 0) {
         Write-Step "$Id already installed"
         return
     }
     Write-Step "Installing $Id"
-    winget install --id $Id --exact --silent --accept-package-agreements --accept-source-agreements
+    winget install --id $Id --exact --source winget --silent --accept-package-agreements --accept-source-agreements
     if ($LASTEXITCODE -ne 0) { throw "winget failed to install $Id (exit code $LASTEXITCODE)" }
 }
 
@@ -47,7 +48,13 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 $policy = Get-ExecutionPolicy -Scope CurrentUser
 if ($policy -eq 'Undefined' -or $policy -eq 'Restricted' -or $policy -eq 'AllSigned') {
     Write-Step 'Setting execution policy to RemoteSigned for the current user'
-    Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+    try {
+        Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+    } catch {
+        # The setting is saved, but PowerShell reports an error because this window
+        # runs with a more specific policy (-ExecutionPolicy Bypass, as documented above).
+        if ($_.FullyQualifiedErrorId -notlike 'ExecutionPolicyOverride*') { throw }
+    }
 }
 
 Install-WingetPackage 'Git.Git'

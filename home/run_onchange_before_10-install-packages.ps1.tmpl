@@ -3,11 +3,12 @@
 # rendered content changes (packages.yaml or answers). Compatible with PowerShell 5.1.
 $ErrorActionPreference = 'Stop'
 
+# --source winget: a failing msstore source must not block the installation.
 function Install-WingetPackage([string]$Id) {
-    winget list --id $Id --exact --accept-source-agreements *> $null
+    winget list --id $Id --exact --source winget --accept-source-agreements *> $null
     if ($LASTEXITCODE -eq 0) { Write-Host "[packages] $Id already installed"; return }
     Write-Host "[packages] Installing $Id" -ForegroundColor Cyan
-    winget install --id $Id --exact --silent --accept-package-agreements --accept-source-agreements
+    winget install --id $Id --exact --source winget --silent --accept-package-agreements --accept-source-agreements
     if ($LASTEXITCODE -ne 0) { Write-Warning "winget failed for $Id (exit code $LASTEXITCODE)" }
 }
 
