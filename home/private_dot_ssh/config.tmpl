@@ -4,9 +4,7 @@
 Host github.com
     HostName github.com
     User git
-{{- if ne .chezmoi.os "windows" }}
     AddKeysToAgent yes
-{{- end }}
 {{- if eq .chezmoi.os "darwin" }}
     UseKeychain yes
 {{- end }}

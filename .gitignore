@@ -2,8 +2,14 @@
 key.txt
 secrets.env
 !secrets.env.example
-# TODO: add private key and dotenv patterns here (see docs/implementation.md, section "gitignore").
-
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.env
+.env.*
 # Editors and OS
 .DS_Store
 Thumbs.db

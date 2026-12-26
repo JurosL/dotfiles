@@ -21,6 +21,37 @@ Contexte : Docker Desktop 29.9.2 sous Windows, mode `DOTFILES_CI=1`, contenu exa
 - Bug trouvé : en mode local (`chezmoi init --source <clone>`), chezmoi ne gardait pas l'emplacement de la source. `chezmoi verify`, `apply` et `update` cherchaient ensuite `~/.local/share/chezmoi` et échouaient. Correctif : `sourceDir = {{ .chezmoi.workingTree | quote }}` dans `home/.chezmoi.toml.tmpl`, avec `workingTree` (racine du dépôt) et non `sourceDir`, qui pointe vers `home/` à cause de `.chezmoiroot`. Retest Debian : `chezmoi verify` et `chezmoi apply --dry-run` OK, 20 fichiers gérés.
 - Leçon : vérifier ce qui se passe après le bootstrap (`chezmoi verify`, `chezmoi update`), pas seulement le code de sortie du bootstrap.
 
+## Prise en charge de Windows et outils DevOps, 2026-12-23
+
+- Bug : sous PowerShell, `gl` est un alias intégré en lecture seule vers `Get-Location`, et un alias passe avant une fonction. La fonction `gl` du profil n'était jamais appelée ; elle s'appelle maintenant `glog`. Leçon : vérifier `Get-Alias <nom>` avant de nommer une fonction PowerShell courte.
+- `core.autocrlf = true` sous Windows convertit les scripts en CRLF à l'extraction, ce qui les casse dans les conteneurs. Passé à `input` partout (ADR-007).
+- Git Bash partage `$HOME` avec PowerShell : `.bashrc` et `.bash_profile` sont maintenant déployés sous Windows (ADR-008). Piège évité : définir `XDG_DATA_HOME` dans Git Bash aurait fait chercher à mise ses outils ailleurs que dans `%LOCALAPPDATA%\mise`.
+- Debian charge déjà `~/.bashrc` depuis `~/.profile` : le nouveau `.bash_profile` l'aurait chargé deux fois. Protection par une variable non exportée dans `.bashrc`.
+- Ajout de 19 outils (vault, terragrunt, argocd, eksctl, tflint, trivy, checkov, kubeconform, hadolint, actionlint...). Leur prise en charge de Windows a été vérifiée dans les registres mise et aqua avant l'ajout. ansible-lint n'est pas dans le registre mise : backend explicite `pipx:ansible-lint`, hors Windows.
+- Tests Windows sans toucher au poste : binaire chezmoi officiel (checksum vérifié) dans un dossier temporaire, `--destination` et `--config` isolés, rendu des templates, analyse syntaxique PowerShell (0 erreur), script de vérifications lancé sans droits administrateur (lecture seule).
+
+## Famille RHEL et Python 3.15, 2026-12-26
+
+Bootstrap complet en conteneurs (`DOTFILES_CI=1`), 36 outils mise, `chezmoi verify` OK :
+
+| Image | Durée totale |
+|---|---|
+| `rockylinux/rockylinux:8` | 1159 s |
+| `rockylinux/rockylinux:9` | 677 s |
+| `rockylinux/rockylinux:10` | 855 s |
+| `almalinux:9` | 714 s |
+| `quay.io/centos/centos:stream10` | 673 s |
+
+Durées indicatives : plusieurs tests en parallèle sur une connexion lente.
+
+Après le correctif `checkov` ci-dessous, même test réussi (36 outils) sur `debian:stable`, `debian:oldstable`, `ubuntu:22.04`, `ubuntu:24.04`, `ubuntu:26.04`, `fedora:latest` et `rockylinux/rockylinux:9`.
+
+- Bug : sur EL9, `dnf install curl` échoue, car l'image fournit `curl-minimal`. Correctif : installer seulement les commandes manquantes (ADR-010).
+- Bug : sur Fedora 45, `checkov` échouait, car sa dépendance `pycares` n'a pas de paquet précompilé pour Python 3.15 et la compilation demande les en-têtes Python. Correctif : `install_env = { UV_PYTHON = "3.13" }` pour cet outil seulement.
+- Leçon : avec des versions "latest", un bootstrap qui passait le 2026-12-22 peut casser sans aucun changement dans le dépôt. L'épinglage (ADR-005) reste à faire.
+- Leçon : cinq bootstraps en parallèle ont saturé la mémoire de Docker Desktop ; la copie du dépôt était incomplète et le test échouait pour une fausse raison. Se limiter à trois ou quatre et vérifier la copie.
+- `get.docker.com` reconnaît Rocky Linux et AlmaLinux (vérifié avec `--dry-run`, installation réelle non testée).
+
 ## À compléter après le premier test en VM
 
 - Temps total mesuré :

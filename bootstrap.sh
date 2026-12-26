@@ -1,5 +1,6 @@
 #!/bin/sh
-# bootstrap.sh - Linux (Debian/Ubuntu, Fedora/RHEL/CentOS Stream) and macOS.
+# bootstrap.sh - Linux (Debian/Ubuntu, Fedora, and the RHEL 8+ family: Rocky Linux,
+# AlmaLinux, CentOS Stream) and macOS.
 #
 # Remote usage (fresh machine):
 #   sh -c "$(curl -fsSL https://raw.githubusercontent.com/JurosL/dotfiles/main/bootstrap.sh)"
@@ -34,13 +35,18 @@ install_prerequisites() {
         $SUDO apt-get update -y
         $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y git curl ca-certificates
       elif command -v dnf >/dev/null 2>&1; then
-        log "Fedora/RHEL family detected: installing git, curl"
-        $SUDO dnf install -y git curl
+        # EL9 images (Rocky, AlmaLinux) ship curl-minimal, which provides the curl
+        # command but conflicts with the curl package: install only what is missing.
+        for tool in git curl; do
+          if ! command -v "${tool}" >/dev/null 2>&1; then
+            log "Fedora/RHEL family detected: installing ${tool}"
+            $SUDO dnf install -y "${tool}"
+          fi
+        done
       elif command -v yum >/dev/null 2>&1; then
-        log "Legacy RHEL/CentOS detected (yum): installing git, curl"
-        $SUDO yum install -y git curl
+        die "CentOS/RHEL 7 is end-of-life and not supported: use version 8 or later."
       else
-        die "Unsupported Linux distribution: no apt-get, dnf or yum found."
+        die "Unsupported Linux distribution: no apt-get or dnf found."
       fi
       ;;
     Darwin)

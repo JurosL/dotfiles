@@ -32,3 +32,27 @@
 ## ADR-006 : Ansible pas installé sous Windows
 
 - Ansible ne supporte pas Windows comme nœud de contrôle. Sous Windows, utiliser WSL (Ubuntu) et y lancer `bootstrap.sh`.
+
+## ADR-007 : `core.autocrlf = input` sur tous les OS, y compris Windows
+
+- Contexte : avec `autocrlf = true` (valeur par défaut de Git pour Windows), les fichiers passent en CRLF à l'extraction. Les scripts shell, Dockerfiles et entrypoints copiés dans un conteneur Linux échouent alors (`/bin/sh^M: not found`).
+- Décision : `input` partout (LF dans le dépôt et sur le disque). Les dépôts qui ont vraiment besoin de CRLF (scripts `.bat`/`.cmd`) le déclarent dans leur `.gitattributes`, qui l'emporte sur `core.autocrlf`.
+- Conséquence : les éditeurs Windows doivent accepter LF, ce que VS Code et PowerShell font.
+
+## ADR-008 : Git Bash pris en charge sous Windows
+
+- Contexte : Git Bash est souvent le shell quotidien sous Windows (et celui de nombreux outils, dont les agents de code). Il partage `$HOME` avec PowerShell.
+- Décision : `.bashrc`, `.bash_profile`, `aliases.sh` et `env.sh` sont déployés sous Windows ; seul `.zshrc` est exclu. `mise activate bash` fonctionne sous Git Bash d'après la documentation de mise.
+- Point d'attention : `env.sh` ne définit pas `XDG_DATA_HOME` sous Windows. Sinon, mise chercherait ses outils dans `~/.local/share/mise` au lieu de `%LOCALAPPDATA%\mise` et réinstallerait tout.
+
+## ADR-009 : réglages système Windows signalés, pas imposés
+
+- ssh-agent, chemins longs (`LongPathsEnabled`) et WSL2 demandent des droits administrateur, et WSL2 un redémarrage.
+- Décision : `run_onchange_after_30-windows-checks.ps1` corrige ssh-agent et les chemins longs dans une session administrateur ; sinon il affiche la commande à lancer, sans échouer. WSL2 est seulement détecté.
+- Git utilise OpenSSH de Windows (`core.sshCommand`) pour profiter du service ssh-agent, au lieu du `ssh.exe` fourni avec Git.
+
+## ADR-010 : famille RHEL prise en charge à partir de la version 8
+
+- Contexte : Rocky Linux, AlmaLinux et CentOS Stream utilisent `dnf` comme Fedora, mais les images EL9 fournissent `curl-minimal`, en conflit avec le paquet `curl`.
+- Décision : `bootstrap.sh` n'installe `git` et `curl` que si la commande manque, et `curl` ne figure plus dans la liste `dnf`. Pas de `--allowerasing`, qui remplacerait des paquets du système.
+- CentOS/RHEL 7 est refusé avec un message explicite : fin de vie, et le script de paquets ne gérait déjà pas `yum`.
