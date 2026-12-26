@@ -14,9 +14,9 @@ packages:
     - gnupg
     - build-essential
     - openssh-client
-  dnf:
+  dnf:              # Fedora, Rocky Linux, AlmaLinux, CentOS Stream, RHEL
+    # curl is left to bootstrap.sh: it conflicts with curl-minimal on EL9.
     - git
-    - curl
     - wget
     - zsh
     - unzip

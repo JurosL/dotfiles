@@ -38,9 +38,36 @@ jobs:
           - name: debian
             os: ubuntu-latest
             container: debian:stable
+          - name: debian-oldstable
+            os: ubuntu-latest
+            container: debian:oldstable
+          - name: ubuntu2204
+            os: ubuntu-latest
+            container: ubuntu:22.04
+          - name: ubuntu2404
+            os: ubuntu-latest
+            container: ubuntu:24.04
+          - name: ubuntu2604
+            os: ubuntu-latest
+            container: ubuntu:26.04
           - name: fedora
             os: ubuntu-latest
             container: fedora:latest
+          - name: rocky8
+            os: ubuntu-latest
+            container: rockylinux/rockylinux:8
+          - name: rocky9
+            os: ubuntu-latest
+            container: rockylinux/rockylinux:9
+          - name: rocky10
+            os: ubuntu-latest
+            container: rockylinux/rockylinux:10
+          - name: almalinux9
+            os: ubuntu-latest
+            container: almalinux:9
+          - name: centos-stream10
+            os: ubuntu-latest
+            container: quay.io/centos/centos:stream10
           - name: macos
             os: macos-latest
             container: ""
@@ -55,7 +82,7 @@ jobs:
         if: matrix.container != ''
         run: |
           if command -v apt-get >/dev/null; then apt-get update -y && apt-get install -y git curl ca-certificates sudo; fi
-          if command -v dnf >/dev/null; then dnf install -y git curl sudo; fi
+          if command -v dnf >/dev/null; then dnf install -y git sudo; fi
       - uses: actions/checkout@v4
       - name: Run bootstrap.sh (local mode)
         run: sh ./bootstrap.sh

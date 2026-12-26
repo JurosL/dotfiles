@@ -1,6 +1,6 @@
 # dotfiles
 
-Bootstrap reproductible d'un poste de travail DevOps sur Linux (Debian/Ubuntu, Fedora/RHEL/CentOS Stream), macOS et Windows : paquets système, outils CLI versionnés, dotfiles et secrets chiffrés, en une commande.
+Bootstrap reproductible d'un poste de travail DevOps sur Linux (Debian/Ubuntu, Fedora, Rocky Linux, AlmaLinux, CentOS Stream et RHEL 8 ou plus), macOS et Windows : paquets système, outils CLI versionnés, dotfiles et secrets chiffrés, en une commande.
 
 | Couche | Outil | Rôle |
 |---|---|---|
@@ -48,7 +48,7 @@ Depuis un clone local : `./bootstrap.sh` ou `powershell -ExecutionPolicy Bypass 
 ├── Justfile                         # commandes quotidiennes
 ├── secrets.env.example              # modèle des variables secrètes (valeurs factices)
 ├── .chezmoiroot                     # indique à chezmoi que la source est dans home/
-├── .github/workflows/ci.yml         # test du bootstrap sur Ubuntu, Debian, Fedora, macOS, Windows
+├── .github/workflows/ci.yml         # test du bootstrap sur Ubuntu, Debian, Fedora, famille RHEL, macOS, Windows
 ├── docs/                            # architecture, décisions, implémentation, tests
 └── home/                            # = $HOME (convention de nommage chezmoi)
     ├── .chezmoi.toml.tmpl           # questions posées à l'init + config age

@@ -50,3 +50,9 @@
 - ssh-agent, chemins longs (`LongPathsEnabled`) et WSL2 demandent des droits administrateur, et WSL2 un redémarrage.
 - Décision : `run_onchange_after_30-windows-checks.ps1` corrige ssh-agent et les chemins longs dans une session administrateur ; sinon il affiche la commande à lancer, sans échouer. WSL2 est seulement détecté.
 - Git utilise OpenSSH de Windows (`core.sshCommand`) pour profiter du service ssh-agent, au lieu du `ssh.exe` fourni avec Git.
+
+## ADR-010 : famille RHEL prise en charge à partir de la version 8
+
+- Contexte : Rocky Linux, AlmaLinux et CentOS Stream utilisent `dnf` comme Fedora, mais les images EL9 fournissent `curl-minimal`, en conflit avec le paquet `curl`.
+- Décision : `bootstrap.sh` n'installe `git` et `curl` que si la commande manque, et `curl` ne figure plus dans la liste `dnf`. Pas de `--allowerasing`, qui remplacerait des paquets du système.
+- CentOS/RHEL 7 est refusé avec un message explicite : fin de vie, et le script de paquets ne gérait déjà pas `yum`.

@@ -30,6 +30,28 @@ Contexte : Docker Desktop 29.9.2 sous Windows, mode `DOTFILES_CI=1`, contenu exa
 - Ajout de 19 outils (vault, terragrunt, argocd, eksctl, tflint, trivy, checkov, kubeconform, hadolint, actionlint...). Leur prise en charge de Windows a été vérifiée dans les registres mise et aqua avant l'ajout. ansible-lint n'est pas dans le registre mise : backend explicite `pipx:ansible-lint`, hors Windows.
 - Tests Windows sans toucher au poste : binaire chezmoi officiel (checksum vérifié) dans un dossier temporaire, `--destination` et `--config` isolés, rendu des templates, analyse syntaxique PowerShell (0 erreur), script de vérifications lancé sans droits administrateur (lecture seule).
 
+## Famille RHEL et Python 3.15, 2026-12-26
+
+Bootstrap complet en conteneurs (`DOTFILES_CI=1`), 36 outils mise, `chezmoi verify` OK :
+
+| Image | Durée totale |
+|---|---|
+| `rockylinux/rockylinux:8` | 1159 s |
+| `rockylinux/rockylinux:9` | 677 s |
+| `rockylinux/rockylinux:10` | 855 s |
+| `almalinux:9` | 714 s |
+| `quay.io/centos/centos:stream10` | 673 s |
+
+Durées indicatives : plusieurs tests en parallèle sur une connexion lente.
+
+Après le correctif `checkov` ci-dessous, même test réussi (36 outils) sur `debian:stable`, `debian:oldstable`, `ubuntu:22.04`, `ubuntu:24.04`, `ubuntu:26.04`, `fedora:latest` et `rockylinux/rockylinux:9`.
+
+- Bug : sur EL9, `dnf install curl` échoue, car l'image fournit `curl-minimal`. Correctif : installer seulement les commandes manquantes (ADR-010).
+- Bug : sur Fedora 45, `checkov` échouait, car sa dépendance `pycares` n'a pas de paquet précompilé pour Python 3.15 et la compilation demande les en-têtes Python. Correctif : `install_env = { UV_PYTHON = "3.13" }` pour cet outil seulement.
+- Leçon : avec des versions "latest", un bootstrap qui passait le 2026-12-22 peut casser sans aucun changement dans le dépôt. L'épinglage (ADR-005) reste à faire.
+- Leçon : cinq bootstraps en parallèle ont saturé la mémoire de Docker Desktop ; la copie du dépôt était incomplète et le test échouait pour une fausse raison. Se limiter à trois ou quatre et vérifier la copie.
+- `get.docker.com` reconnaît Rocky Linux et AlmaLinux (vérifié avec `--dry-run`, installation réelle non testée).
+
 ## À compléter après le premier test en VM
 
 - Temps total mesuré :

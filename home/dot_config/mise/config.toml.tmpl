@@ -31,7 +31,9 @@ age = "latest"
 tflint = "latest"           # Terraform linter (provider-aware rules)
 terraform-docs = "latest"   # generate module documentation
 trivy = "latest"            # vulnerabilities and misconfigurations: images, IaC, k8s
-checkov = "latest"          # IaC policy checks (Terraform, k8s, Dockerfile, GitHub Actions)
+# IaC policy checks (Terraform, k8s, Dockerfile, GitHub Actions). Python is pinned for this
+# tool only: its pycares dependency has no prebuilt wheel for Python 3.15 (Fedora 45).
+checkov = { version = "latest", install_env = { UV_PYTHON = "3.13" } }
 kubeconform = "latest"      # validate k8s manifests against schemas
 conftest = "latest"         # OPA/Rego policy tests on config files
 hadolint = "latest"         # Dockerfile linter
