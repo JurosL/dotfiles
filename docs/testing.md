@@ -26,8 +26,24 @@ Pour la famille RHEL, remplace `fedora:latest` par `rockylinux/rockylinux:8`, `:
 | OS | Environnement jetable |
 |---|---|
 | Ubuntu / Fedora | Multipass (`multipass launch --name dot 24.04`), VirtualBox ou VM cloud |
-| Windows | Windows Sandbox (Windows Pro) ou VM d'évaluation Microsoft |
+| Windows | Windows Sandbox (Windows Pro), automatisé : voir ci-dessous ; ou VM d'évaluation Microsoft |
 | macOS | Seconde session utilisateur, VM UTM (Apple Silicon) ou runner CI |
+
+### Windows Sandbox
+
+Depuis le clone, dans PowerShell, avec la fonctionnalité Windows Sandbox activée :
+
+| Commande | Effet |
+|---|---|
+| `powershell -ExecutionPolicy Bypass -File tests\windows-sandbox\run.ps1` | Test automatique (`DOTFILES_CI=1`), verdict PASS ou FAIL, puis fermeture |
+| Même commande avec `-KeepOpen` | Même test, la sandbox reste ouverte pour l'inspecter |
+| Même commande avec `-Interactive` | Prépare winget, puis lance le bootstrap avec les questions |
+
+- Rien n'est installé sur le poste : le clone est monté en lecture seule, y compris les changements non commités.
+- Journaux dans `%TEMP%\dotfiles-sandbox\<date>`. Les contrôles (`tests/verify-windows.ps1`) sont les mêmes que dans la CI.
+- Prévois environ 30 minutes, 12 Go libres sur le disque système et 4 Go de mémoire (`-MemoryInMB 3072` suffit). Le test s'arrête s'il reste moins de 5 Go.
+- winget est absent de la sandbox : le script l'installe d'abord. La session y est administrateur, contrairement à un poste normal.
+- Limites : Docker Desktop, WSL2 et les redémarrages ne se testent pas dans la sandbox.
 
 ## Procédure sur une machine vierge réelle
 
