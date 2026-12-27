@@ -55,9 +55,17 @@ Depuis le clone, dans PowerShell, avec la fonctionnalité Windows Sandbox activ�
   | Scénario | Espace consommé | Libre conseillé au départ |
   |---|---|---|
   | Sans applications graphiques | environ 7 Go (mesuré) | 15 Go |
-  | Avec applications graphiques | 8 à 10 Go (estimation) | 20 Go |
+  | Avec applications graphiques | jusqu'à 15 Go (mesuré sur le poste, autres programmes compris) | 25 Go |
 
-- Le script refuse de démarrer sous 12 Go libres. En mode automatique, il s'arrête s'il reste moins de 5 Go ; en mode `-Interactive`, il ne surveille plus rien une fois lancé.
+- Le script refuse de démarrer sous 12 Go libres, 20 Go en mode `-Interactive`. En mode automatique, il s'arrête s'il reste moins de 5 Go ; en mode `-Interactive`, il ne surveille plus rien une fois lancé.
+- Après un test `-Interactive`, dans la fenêtre du bootstrap (le copier-coller est désactivé, il faut taper les commandes) :
+
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File tests\verify-windows.ps1 > C:\results\verify.log
+  winget list --source winget --accept-source-agreements > C:\results\apps.log
+  ```
+
+  Sans ces deux options, `winget list` attend une réponse invisible, car la question part dans le fichier.
 - winget est absent de la sandbox : le script l'installe d'abord. La session y est administrateur, contrairement à un poste normal.
 - Limites : Docker Desktop, WSL2 et les redémarrages ne se testent pas dans la sandbox.
 
