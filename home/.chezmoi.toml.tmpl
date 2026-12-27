@@ -12,6 +12,7 @@
 {{-   $email = promptStringOnce . "email" "Git user.email" $email -}}
 {{-   $machine = promptChoiceOnce . "machine" "Machine type" (list "personal" "work" "server") $machine -}}
 {{-   $docker = promptBoolOnce . "docker" "Install Docker" $docker -}}
+{{-   if eq $machine "server" -}}{{- $gui = false -}}{{- end -}}
 {{-   $gui = promptBoolOnce . "gui" "Install GUI apps (terminal/editor/fonts)" $gui -}}
 {{- else -}}
 {{-   $docker = false -}}

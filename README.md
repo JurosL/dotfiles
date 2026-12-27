@@ -7,7 +7,7 @@ Bootstrap reproductible d'un poste de travail DevOps sur Linux (Debian/Ubuntu, F
 | Orchestration, dotfiles, templates par OS | [chezmoi](https://www.chezmoi.io) | Applique le dépôt dans `$HOME`, lance les scripts d'installation |
 | Secrets | [age](https://age-encryption.org) (intégré à chezmoi) | Chiffre les fichiers sensibles stockés sur GitHub |
 | Outils CLI versionnés | [mise](https://mise.jdx.dev) | kubectl, helm, argocd, terraform, terragrunt, aws-cli, vault, gh, et les outils de lint, validation et sécurité (tflint, trivy, checkov, kubeconform, hadolint, actionlint...) : voir [docs/devops-tools.md](docs/devops-tools.md) |
-| Paquets système | apt, dnf, Homebrew, winget | git, zsh, Docker, terminal, éditeur |
+| Paquets système | apt, dnf, Homebrew, winget, Flathub | git, zsh, Docker, WSL2 (Windows), terminal, éditeurs, navigateur, clients SSH et bases de données |
 
 ## Installation sur une machine vierge
 
@@ -39,6 +39,7 @@ Depuis un clone local : `./bootstrap.sh` ou `powershell -ExecutionPolicy Bypass 
 | Ajouter un fichier chiffré | `chezmoi add --encrypt <fichier>` |
 | Aller dans le dépôt | `chezmoi cd` |
 | Mettre à jour les outils CLI | `just tools` |
+| Mettre à jour toutes les applications et tous les paquets système | `just upgrade` |
 
 ## Arborescence
 
@@ -57,6 +58,7 @@ Depuis un clone local : `./bootstrap.sh` ou `powershell -ExecutionPolicy Bypass 
     ├── run_onchange_before_00-*     # déchiffrement de l'identité age (une fois)
     ├── run_onchange_before_10-*     # paquets système (apt/dnf/brew/winget)
     ├── run_onchange_after_20-*      # mise install + raccordement du profil PowerShell
+    ├── run_onchange_after_40-*      # mise à jour des applications et paquets système
     ├── dot_zshrc, dot_bashrc        # shells POSIX
     ├── dot_gitconfig.tmpl           # Git (identité et helper par OS)
     ├── private_dot_ssh/config.tmpl  # client SSH (sans clé)

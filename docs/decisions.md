@@ -48,7 +48,7 @@
 ## ADR-009 : réglages système Windows signalés, pas imposés
 
 - ssh-agent, chemins longs (`LongPathsEnabled`) et WSL2 demandent des droits administrateur, et WSL2 un redémarrage.
-- Décision : `run_onchange_after_30-windows-checks.ps1` corrige ssh-agent et les chemins longs dans une session administrateur ; sinon il affiche la commande à lancer, sans échouer. WSL2 est seulement détecté.
+- Décision : `run_onchange_after_30-windows-checks.ps1` corrige ssh-agent et les chemins longs dans une session administrateur ; sinon il affiche la commande à lancer, sans échouer. WSL2 est traité par l'ADR-012.
 - Git utilise OpenSSH de Windows (`core.sshCommand`) pour profiter du service ssh-agent, au lieu du `ssh.exe` fourni avec Git.
 
 ## ADR-010 : famille RHEL prise en charge à partir de la version 8
@@ -63,3 +63,22 @@
 - macOS ne se teste pas en conteneur : un conteneur partage le noyau Linux de l'hôte. La licence d'Apple limite aussi les VM macOS au matériel Apple.
 - Décision : le job reste dans `ci.yml`, avec les mêmes étapes que Linux, mais ne tourne que sur `workflow_dispatch`.
 - Conséquence : une régression propre à macOS n'est plus détectée automatiquement. Lancer le job avant de fusionner un changement qui touche macOS.
+
+## ADR-012 : WSL2 installé automatiquement sous Windows
+
+- Contexte : Docker Desktop et Ansible ont besoin de WSL2 ; la simple détection laissait une étape manuelle.
+- Décision : sans distribution WSL2, le script lance `wsl --install --no-launch -d Ubuntu` après une demande d'élévation (UAC). En cas de refus ou d'échec, il affiche la commande sans bloquer. Jamais en CI.
+- Le redémarrage reste manuel. Ensuite : ouvrir Ubuntu, créer l'utilisateur, puis lancer `bootstrap.sh` dans Ubuntu pour y avoir les mêmes outils et Ansible.
+
+## ADR-013 : applications graphiques sous Linux
+
+- VS Code, Chrome et Cursor : paquets des éditeurs, qui ajoutent leur dépôt de mises à jour. Sous Flatpak, les éditeurs sont isolés et ne voient pas les outils mise.
+- Postman, DBeaver, pgAdmin et Termius : Flathub, un seul mécanisme pour apt et dnf.
+- L'échec d'une application est signalé, mais ne bloque ni les outils CLI ni les dotfiles.
+- Termius est retenu plutôt que MobaXterm, qui n'existe que sous Windows.
+
+## ADR-014 : mise à jour des applications à la fin du bootstrap
+
+- Décision : `run_onchange_after_40-upgrade-packages` lance `winget upgrade --all`, `apt-get upgrade` ou `dnf upgrade` (et Flatpak), ou `brew upgrade`. Il s'exécute au premier bootstrap et quand la liste de paquets change ; entre deux, `just upgrade`.
+- Il concerne toutes les applications connues du gestionnaire, pas seulement celles de ce dépôt. Pour en figer une sous Windows : `winget pin add --id <id>`.
+- Exclu en CI et sur les machines `server`, où une mise à jour non surveillée peut redémarrer des services.

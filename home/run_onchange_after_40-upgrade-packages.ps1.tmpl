@@ -1,0 +1,9 @@
+{{- if and (eq .chezmoi.os "windows") (not .ci) (ne .machine "server") -}}
+# Upgrades every app known to winget, last so that a failure blocks nothing else.
+# Re-run when the package list changes: {{ .packages | toJson | sha256sum }}
+# Between two runs: just upgrade
+Write-Host '[upgrade] Upgrading all winget apps' -ForegroundColor Cyan
+winget upgrade --all --source winget --silent --accept-package-agreements --accept-source-agreements
+if ($LASTEXITCODE -ne 0) { Write-Warning "[upgrade] some apps were not upgraded (exit code $LASTEXITCODE), run: just upgrade" }
+exit 0
+{{ end -}}
