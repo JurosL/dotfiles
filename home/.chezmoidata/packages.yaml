@@ -31,7 +31,7 @@ packages:
     - util-linux-user   # provides chsh
     - libatomic         # needed by the Node.js binaries
   linux_gui:        # only when data.gui is true, x86_64 only, skipped in WSL
-    # Vendor packages: each one also adds its own apt/dnf repository for updates.
+    # Vendor packages, updated from the vendor apt/dnf repository.
     # Not from Flathub: the sandboxed editors would not see the mise tools.
     native:
       - command: code

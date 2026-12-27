@@ -61,6 +61,17 @@ else
   install_native {{ .command }} {{ .deb }} {{ .rpm }}
 {{- end }}
   rm -rf "${tmp}"
+  # Unlike the deb, the VS Code rpm does not add its update repository.
+  if command -v dnf >/dev/null 2>&1; then
+    $SUDO tee /etc/yum.repos.d/vscode.repo >/dev/null <<'REPO'
+[code]
+name=Visual Studio Code
+baseurl=https://packages.microsoft.com/yumrepos/vscode
+enabled=1
+gpgcheck=1
+gpgkey=https://packages.microsoft.com/keys/microsoft.asc
+REPO
+  fi
 
   if command -v apt-get >/dev/null 2>&1; then $SUDO apt-get install -y flatpak; else $SUDO dnf install -y flatpak; fi
   $SUDO flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \

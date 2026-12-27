@@ -23,6 +23,23 @@ tools:
     mise install
     mise upgrade
 
+# Upgrade every app and system package of the machine
+[windows]
+upgrade:
+    winget upgrade --all --source winget --silent --accept-package-agreements --accept-source-agreements
+
+# Upgrade every app and system package of the machine
+[macos]
+upgrade:
+    brew update
+    brew upgrade
+
+# Upgrade every app and system package of the machine
+[linux]
+upgrade:
+    if command -v apt-get >/dev/null; then sudo apt-get update && sudo apt-get upgrade -y; else sudo dnf upgrade -y; fi
+    if command -v flatpak >/dev/null; then sudo flatpak update -y; fi
+
 # Check the health of chezmoi and mise
 doctor:
     chezmoi doctor

@@ -1,0 +1,23 @@
+{{- if and (ne .chezmoi.os "windows") (not .ci) (ne .machine "server") -}}
+#!/bin/sh
+# Upgrades every system package, last so that a failure blocks nothing else.
+# Re-run when the package list changes: {{ .packages | toJson | sha256sum }}
+# Between two runs: just upgrade
+set -u
+
+warn() { echo "[upgrade] WARNING: $1 upgrade failed, run: just upgrade" >&2; }
+if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+echo "[upgrade] Upgrading all system packages"
+{{ if eq .chezmoi.os "darwin" -}}
+PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}"
+{ brew update && brew upgrade; } || warn brew
+{{- else -}}
+if command -v apt-get >/dev/null 2>&1; then
+  { $SUDO apt-get update && $SUDO env DEBIAN_FRONTEND=noninteractive apt-get upgrade -y; } || warn apt
+else
+  $SUDO dnf upgrade -y || warn dnf
+fi
+if command -v flatpak >/dev/null 2>&1; then $SUDO flatpak update -y --noninteractive || warn flatpak; fi
+{{- end }}
+exit 0
+{{ end -}}

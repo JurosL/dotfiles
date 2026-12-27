@@ -76,3 +76,9 @@
 - Postman, DBeaver, pgAdmin et Termius : Flathub, un seul mécanisme pour apt et dnf.
 - L'échec d'une application est signalé, mais ne bloque ni les outils CLI ni les dotfiles.
 - Termius est retenu plutôt que MobaXterm, qui n'existe que sous Windows.
+
+## ADR-014 : mise à jour des applications à la fin du bootstrap
+
+- Décision : `run_onchange_after_40-upgrade-packages` lance `winget upgrade --all`, `apt-get upgrade` ou `dnf upgrade` (et Flatpak), ou `brew upgrade`. Il s'exécute au premier bootstrap et quand la liste de paquets change ; entre deux, `just upgrade`.
+- Il concerne toutes les applications connues du gestionnaire, pas seulement celles de ce dépôt. Pour en figer une sous Windows : `winget pin add --id <id>`.
+- Exclu en CI et sur les machines `server`, où une mise à jour non surveillée peut redémarrer des services.
