@@ -18,8 +18,9 @@ function Get-Sandbox { Get-Process -Name 'WindowsSandbox*' -ErrorAction Silently
 $exe = "$env:SystemRoot\System32\WindowsSandbox.exe"
 if (-not (Test-Path $exe)) { throw 'Windows Sandbox is not enabled (optional feature Containers-DisposableClientVM).' }
 if (Get-Sandbox) { throw 'A sandbox is already open: close it first.' }
-# A full run was measured at about 7 GB.
-if ((Get-FreeGB) -lt ($MinFreeGB + 7)) { throw "Only $(Get-FreeGB) GB free on $env:SystemDrive, $($MinFreeGB + 7) GB needed." }
+# Measured: about 7 GB for the automatic test, up to 15 GB with the GUI apps.
+$neededGB = $MinFreeGB + $(if ($Interactive) { 15 } else { 7 })
+if ((Get-FreeGB) -lt $neededGB) { throw "Only $(Get-FreeGB) GB free on $env:SystemDrive, $neededGB GB needed." }
 
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 $results = Join-Path $env:TEMP "dotfiles-sandbox\$(Get-Date -Format 'yyyyMMdd-HHmmss')"

@@ -73,6 +73,14 @@ Bootstrap réussi en 20 minutes (Windows vierge, 3 Go de mémoire), 34 outils mi
 - Le job macOS était annulé quand aucun runner n'était libre, ce qui mettait `main` en rouge sans bug. Il se lance maintenant à la demande (ADR-011).
 - Leçon : regarder si un job a exécuté des étapes avant de chercher un bug. Zéro étape = problème de runner, pas de code.
 
+## Test interactif dans Windows Sandbox, 2026-12-27
+
+- Résultat : tous les contrôles OK. Git, chezmoi, mise, PowerShell 7, Windows Terminal, VS Code et la police JetBrainsMono Nerd Font figurent dans `winget list` ; VS Code et PowerShell 7 vus à l'écran. Docker non installé, volontairement.
+- Durée : moins d'une heure entre le lancement du bootstrap et la fin des contrôles, questions comprises. Non chronométré plus précisément.
+- Espace disque : 20,4 Go libres au départ, environ 5 Go au plus bas. L'estimation de 8 à 10 Go était trop basse.
+- Piège : `winget list > fichier` reste bloqué sur l'accord de la source `msstore`, invisible une fois la sortie redirigée. Utiliser `--source winget --accept-source-agreements`.
+- Non confirmé : lisibilité des icônes du prompt.
+
 ## À compléter après le premier test en VM
 
 - Temps total mesuré :
