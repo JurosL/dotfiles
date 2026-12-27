@@ -79,7 +79,18 @@ Bootstrap réussi en 20 minutes (Windows vierge, 3 Go de mémoire), 34 outils mi
 - Durée : moins d'une heure entre le lancement du bootstrap et la fin des contrôles, questions comprises. Non chronométré plus précisément.
 - Espace disque : 20,4 Go libres au départ, environ 5 Go au plus bas. L'estimation de 8 à 10 Go était trop basse.
 - Piège : `winget list > fichier` reste bloqué sur l'accord de la source `msstore`, invisible une fois la sortie redirigée. Utiliser `--source winget --accept-source-agreements`.
-- Non confirmé : lisibilité des icônes du prompt.
+- Prompt de PowerShell 7 affiché correctement, confirmé à l'écran.
+
+## Bootstrap dans Ubuntu WSL2, 2026-12-27
+
+Distribution temporaire `dotfiles-test` (Ubuntu 26.04, WSL 3.0.5, utilisateur sudo non root), one-liner du README, puis suppression.
+
+- Mode CI : réussi en 20 minutes sur une connexion lente, 46 outils mise, tous les contrôles de la CI OK, plus ansible et ansible-lint. bash et zsh trouvent les outils.
+- Mode normal : applications graphiques ignorées sous WSL comme prévu ; mise à jour finale OK (178 paquets) ; `chezmoi verify` OK.
+- `wsl --install --no-launch` enregistre bien la distribution et renvoie 0 quand WSL2 est déjà actif. Non testé : un Windows sans WSL2, l'élévation UAC, le code de retour quand un redémarrage est nécessaire.
+- Point d'attention : WSL ajoute le PATH de Windows. `docker` y est trouvé si Docker Desktop est installé, donc le script n'installe pas Docker dans Ubuntu. Il faut alors activer l'intégration WSL de cette distribution dans Docker Desktop.
+- Piège : les réponses de l'init sont conservées. Après un premier passage avec `DOTFILES_CI=1`, `docker` et `gui` restent à `false` ; les modifier dans `~/.config/chezmoi/chezmoi.toml`.
+- `chsh` échoue sans bloquer quand l'utilisateur n'a pas de mot de passe (cas de ce test).
 
 ## À compléter après le premier test en VM
 
