@@ -15,6 +15,10 @@ kubectx = "latest"          # switch context
 kubens = "latest"           # switch namespace (separate package)
 stern = "latest"            # multi-pod log tailing
 argocd = "latest"
+"aqua:ahmetb/kubectl-tree" = "latest"     # kubectl tree: ownership hierarchy
+{{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }}
+"aqua:kubecost/kubectl-cost" = "latest"   # kubectl cost: needs Kubecost in the cluster (no linux/arm64 build)
+{{- end }}
 
 # Cloud and Infrastructure as Code
 aws-cli = "latest"
@@ -22,10 +26,22 @@ eksctl = "latest"
 terraform = "latest"
 terragrunt = "latest"
 vault = "latest"
+infracost = "latest"        # cost estimate of a Terraform plan (needs a free API key)
 
 # Secrets
 sops = "latest"
 age = "latest"
+gitleaks = "latest"         # find secrets committed to Git
+
+# Container images
+dive = "latest"             # explore image layers
+crane = "latest"            # inspect and copy images without Docker
+
+# Languages
+node = "lts"
+go = "latest"               # Go has no LTS: latest stable
+java = "temurin-25"         # LTS
+python = "3.14"
 
 # Lint, format, validation and security scanning (used before any apply/merge)
 tflint = "latest"           # Terraform linter (provider-aware rules)

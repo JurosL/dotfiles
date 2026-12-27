@@ -15,6 +15,8 @@ if command -v apt-get >/dev/null 2>&1; then
 elif command -v dnf >/dev/null 2>&1; then
   log "dnf: installing system packages"
   $SUDO dnf install -y{{ range .packages.dnf }} {{ . }}{{ end }}
+  # Fedora ships openvpn; the RHEL family only has it in EPEL, which is not enabled here.
+  $SUDO dnf install -y openvpn || log "WARNING: openvpn not installed (RHEL family: enable EPEL first)"
 else
   echo "Unsupported package manager (expected apt-get or dnf)." >&2
   exit 1
@@ -31,6 +33,44 @@ if ! command -v docker >/dev/null 2>&1; then
   log "Log out and back in for the docker group to take effect."
 fi
 {{- end }}
+
+{{ if .gui -}}
+# A failing GUI app is reported but must not block the CLI tools and dotfiles.
+if grep -qi microsoft /proc/version; then
+  log "WSL detected: GUI apps are installed on the Windows side, skipping"
+elif [ "$(uname -m)" != "x86_64" ]; then
+  log "GUI apps are only packaged for x86_64, skipping"
+else
+  tmp="$(mktemp -d)"
+  chmod 755 "${tmp}"   # apt reads local packages as the _apt user
+  install_native() {   # command, deb URL, rpm URL
+    if command -v "$1" >/dev/null 2>&1; then log "$1 already installed"; return; fi
+    log "Installing $1"
+    if command -v apt-get >/dev/null 2>&1; then
+      curl -fsSL -o "${tmp}/$1.deb" "$2" \
+        && $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y "${tmp}/$1.deb" \
+        || log "WARNING: $1 installation failed"
+    else
+      curl -fsSL -o "${tmp}/$1.rpm" "$3" \
+        && $SUDO dnf install -y "${tmp}/$1.rpm" \
+        || log "WARNING: $1 installation failed"
+    fi
+    rm -f "${tmp}/$1.deb" "${tmp}/$1.rpm"
+  }
+{{- range .packages.linux_gui.native }}
+  install_native {{ .command }} {{ .deb }} {{ .rpm }}
+{{- end }}
+  rm -rf "${tmp}"
+
+  if command -v apt-get >/dev/null 2>&1; then $SUDO apt-get install -y flatpak; else $SUDO dnf install -y flatpak; fi
+  $SUDO flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+    || log "WARNING: cannot add the Flathub remote"
+  for app in{{ range .packages.linux_gui.flatpak }} {{ . }}{{ end }}; do
+    log "Installing ${app} (Flathub)"
+    $SUDO flatpak install -y --noninteractive flathub "${app}" || log "WARNING: ${app} installation failed"
+  done
+fi
+{{- end }}
 {{- end }}
 
 {{ if eq .chezmoi.os "darwin" -}}
@@ -42,7 +82,10 @@ log "brew: installing formulae"
 brew install{{ range .packages.brew.formulae }} {{ . }}{{ end }}
 {{ if .gui -}}
 log "brew: installing GUI casks"
-brew install --cask{{ range .packages.brew.casks }} {{ . }}{{ end }}
+# One by one: brew fails when an app was already installed by hand.
+for cask in{{ range .packages.brew.casks }} {{ . }}{{ end }}; do
+  brew install --cask "${cask}" || log "WARNING: ${cask} installation failed"
+done
 {{- end }}
 {{ if .docker -}}
 log "brew: installing Docker Desktop"

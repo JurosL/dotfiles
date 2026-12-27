@@ -44,7 +44,7 @@ if ($longPaths -ne 1) {
 }
 
 # 3. WSL2 with a real Linux distribution: needed by Docker Desktop, Ansible and
-# Linux-only tooling. Installing it needs a reboot, so only detect and advise.
+# Linux-only tooling. Installed through a UAC prompt; the reboot is left to the user.
 $lxss = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss'
 $distros = @()
 if (Test-Path $lxss) {
@@ -53,7 +53,23 @@ if (Test-Path $lxss) {
 }
 if ($distros.Count -gt 0) {
     Write-Check ("WSL2 distribution(s): " + (($distros | ForEach-Object { $_.DistributionName }) -join ', '))
+{{- if not .ci }}
+} else {
+    Write-Check 'Installing WSL2 with Ubuntu (accept the administrator prompt)'
+    $wslCommand = 'wsl --install -d Ubuntu   (then reboot)'
+    try {
+        $wsl = Start-Process wsl.exe -ArgumentList '--install --no-launch -d Ubuntu' -Verb RunAs -Wait -PassThru
+        if ($wsl.ExitCode -eq 0) {
+            Write-Check 'WSL2 installed. Reboot, open Ubuntu, create your user, then run bootstrap.sh inside it'
+        } else {
+            Write-Todo "WSL2 installation failed (exit code $($wsl.ExitCode))." $wslCommand
+        }
+    } catch {
+        Write-Todo "WSL2 was not installed: $($_.Exception.Message)" $wslCommand   # UAC refused
+    }
+{{- else }}
 } else {
     Write-Todo 'No WSL2 Linux distribution found (Docker Desktop, Ansible and sandboxed tools need one).' 'wsl --install -d Ubuntu   (then reboot)'
+{{- end }}
 }
 {{ end -}}

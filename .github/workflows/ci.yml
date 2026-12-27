@@ -96,6 +96,16 @@ jobs:
           mise exec -- tflint --version
           mise exec -- trivy --version
           mise exec -- checkov --version
+          mise exec -- node --version
+          mise exec -- go version
+          mise exec -- java -version
+          mise exec -- python --version
+          mise exec -- infracost --version
+          mise exec -- gitleaks version
+          mise exec -- dive --version
+          mise exec -- crane version
+          mise exec -- kubectl tree --help
+          mise exec -- kubectl cost --help
           chezmoi verify --exclude scripts
 
   # Manual only (Actions > ci > Run workflow, or `gh workflow run ci.yml`): macOS

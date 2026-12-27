@@ -7,7 +7,7 @@ Bootstrap reproductible d'un poste de travail DevOps sur Linux (Debian/Ubuntu, F
 | Orchestration, dotfiles, templates par OS | [chezmoi](https://www.chezmoi.io) | Applique le dépôt dans `$HOME`, lance les scripts d'installation |
 | Secrets | [age](https://age-encryption.org) (intégré à chezmoi) | Chiffre les fichiers sensibles stockés sur GitHub |
 | Outils CLI versionnés | [mise](https://mise.jdx.dev) | kubectl, helm, argocd, terraform, terragrunt, aws-cli, vault, gh, et les outils de lint, validation et sécurité (tflint, trivy, checkov, kubeconform, hadolint, actionlint...) : voir [docs/devops-tools.md](docs/devops-tools.md) |
-| Paquets système | apt, dnf, Homebrew, winget | git, zsh, Docker, terminal, éditeur |
+| Paquets système | apt, dnf, Homebrew, winget, Flathub | git, zsh, Docker, WSL2 (Windows), terminal, éditeurs, navigateur, clients SSH et bases de données |
 
 ## Installation sur une machine vierge
 

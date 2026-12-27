@@ -14,6 +14,7 @@ packages:
     - gnupg
     - build-essential
     - openssh-client
+    - openvpn
   dnf:              # Fedora, Rocky Linux, AlmaLinux, CentOS Stream, RHEL
     # curl is left to bootstrap.sh: it conflicts with curl-minimal on EL9.
     - git
@@ -28,6 +29,24 @@ packages:
     - make
     - openssh-clients
     - util-linux-user   # provides chsh
+  linux_gui:        # only when data.gui is true, x86_64 only, skipped in WSL
+    # Vendor packages: each one also adds its own apt/dnf repository for updates.
+    # Not from Flathub: the sandboxed editors would not see the mise tools.
+    native:
+      - command: code
+        deb: https://update.code.visualstudio.com/latest/linux-deb-x64/stable
+        rpm: https://update.code.visualstudio.com/latest/linux-rpm-x64/stable
+      - command: google-chrome-stable
+        deb: https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+        rpm: https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
+      - command: cursor
+        deb: https://api2.cursor.sh/updates/download/golden/linux-x64-deb/cursor/latest
+        rpm: https://api2.cursor.sh/updates/download/golden/linux-x64-rpm/cursor/latest
+    flatpak:
+      - com.getpostman.Postman
+      - io.dbeaver.DBeaverCommunity
+      - org.pgadmin.pgadmin4
+      - com.termius.Termius
   brew:
     formulae:
       - git
@@ -38,19 +57,35 @@ packages:
       - tmux
       - coreutils
       - gnupg
+      - openvpn
     casks:          # only when data.gui is true
       - wezterm
       - visual-studio-code
       - font-jetbrains-mono-nerd-font
+      - google-chrome
+      - grok-build-app   # Cursor, renamed by Homebrew
+      - postman
+      - dbeaver-community
+      - pgadmin4
+      - termius
     docker_casks:   # only when data.docker is true
       - docker-desktop
   winget:
     - Git.Git
     - jdx.mise
     - Microsoft.PowerShell
+    - OpenVPNTechnologies.OpenVPN
   winget_gui:       # only when data.gui is true
     - Microsoft.WindowsTerminal
     - Microsoft.VisualStudioCode
     - DEVCOM.JetBrainsMonoNerdFont
+    - Google.Chrome
+    - Anysphere.Cursor
+    - Postman.Postman
+    - DBeaver.DBeaver.Community
+    - PostgreSQL.pgAdmin
+    - Termius.Termius
+    - WinSCP.WinSCP
+    - Skillbrains.Lightshot
   winget_docker:    # only when data.docker is true
     - Docker.DockerDesktop

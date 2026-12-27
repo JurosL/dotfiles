@@ -10,10 +10,15 @@ Prise en charge de Windows vérifiée le 2026-12-23 dans le registre de mise (`r
 |---|---|---|---|
 | Kubernetes | kubectl, helm, kustomize | client, charts, overlays | oui |
 | Kubernetes | k9s, kubectx, kubens, stern | interface terminal, contexte/namespace, logs multi-pods | oui |
+| Kubernetes | kubectl-tree, kubectl-cost | hiérarchie des objets ; coûts (Kubecost requis dans le cluster) | oui |
 | GitOps | argocd | CLI Argo CD (diff, sync, état des Applications) | oui |
 | Cloud | aws-cli, eksctl | AWS, clusters EKS | oui |
 | IaC | terraform, terragrunt | infrastructure, orchestration multi-modules | oui |
 | Secrets | vault, sops, age | coffre HashiCorp, chiffrement de valeurs, chiffrement de fichiers | oui |
+| FinOps | infracost | coût estimé d'un plan Terraform (clé d'API gratuite requise) | oui |
+| Dépôts Git | gitleaks | détection de fuites dans l'historique Git | oui |
+| Conteneurs | dive, crane | analyse des couches d'une image, inspection et copie d'images sans Docker | oui |
+| Langages | node (LTS), go (dernière stable), java (Temurin 25 LTS), python 3.14 | exécution et compilation | oui |
 | Lint IaC | tflint, terraform-docs | règles Terraform par provider, documentation des modules | oui |
 | Sécurité | trivy, checkov | vulnérabilités et mauvaises configurations (images, IaC, Kubernetes) | oui |
 | Validation | kubeconform, conftest | schémas Kubernetes, politiques OPA/Rego | oui |
@@ -25,6 +30,24 @@ Prise en charge de Windows vérifiée le 2026-12-23 dans le registre de mise (`r
 | Configuration | ansible, ansible-lint | gestion de configuration | non : utiliser WSL2 |
 
 Les outils Python (checkov, yamllint, pre-commit, ansible-lint) passent par le backend pipx de mise, qui utilise uv. uv étant dans la config, mise l'installe avant eux.
+
+Le plugin `aylei/kubectl-debug` n'est pas installé : le projet est abandonné (dernière version 0.1.1) et remplacé par la sous-commande `debug` intégrée à kubectl ([documentation](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/)).
+
+`kubectl-cost` n'a pas de binaire Linux arm64 : il y est ignoré.
+
+## Applications graphiques
+
+Installées si la réponse à « Install GUI apps » est oui (non par défaut pour une machine de type `server`). Liste : `home/.chezmoidata/packages.yaml`.
+
+| Application | Windows | macOS | Linux (x86_64) |
+|---|---|---|---|
+| VS Code, Chrome, Cursor | winget | Homebrew | paquet officiel deb/rpm |
+| Postman, DBeaver, pgAdmin, Termius | winget | Homebrew | Flathub |
+| WinSCP, Lightshot | winget | – | – |
+
+OpenVPN fait partie des paquets système : winget, Homebrew, apt, dnf (EPEL requis sur la famille RHEL).
+
+Sous WSL, les applications graphiques sont ignorées : utiliser celles de Windows.
 
 ## Avant d'appliquer : dry-run
 
