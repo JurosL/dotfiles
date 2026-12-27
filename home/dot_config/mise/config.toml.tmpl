@@ -16,7 +16,10 @@ kubens = "latest"           # switch namespace (separate package)
 stern = "latest"            # multi-pod log tailing
 argocd = "latest"
 "aqua:ahmetb/kubectl-tree" = "latest"     # kubectl tree: ownership hierarchy
-{{- if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }}
+{{- if eq .chezmoi.os "windows" }}
+# The Windows archive ships the binary without its .exe extension: add it.
+"aqua:kubecost/kubectl-cost" = { version = "latest", postinstall = 'copy /y "%MISE_TOOL_INSTALL_PATH%\kubectl-cost" "%MISE_TOOL_INSTALL_PATH%\kubectl-cost.exe"' }
+{{- else if not (and (eq .chezmoi.os "linux") (eq .chezmoi.arch "arm64")) }}
 "aqua:kubecost/kubectl-cost" = "latest"   # kubectl cost: needs Kubecost in the cluster (no linux/arm64 build)
 {{- end }}
 
