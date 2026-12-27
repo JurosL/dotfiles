@@ -68,6 +68,22 @@ Depuis le clone, dans PowerShell, avec la fonctionnalité Windows Sandbox activ�
   Sans ces deux options, `winget list` attend une réponse invisible, car la question part dans le fichier.
 - winget est absent de la sandbox : le script l'installe d'abord. La session y est administrateur, contrairement à un poste normal.
 - Limites : Docker Desktop, WSL2 et les redémarrages ne se testent pas dans la sandbox.
+- Les mesures d'espace datent du 2026-12-27, avant l'ajout de Node, Go, Java, Python et de huit applications graphiques : prévoir davantage.
+
+### Ubuntu dans WSL2
+
+Sur un Windows où WSL2 est déjà actif, une distribution séparée sert de machine jetable (environ 12 Go utilisés au plus haut, prévoir 20 Go libres) :
+
+```powershell
+wsl --install -d Ubuntu --name dotfiles-test --no-launch
+wsl -d dotfiles-test
+```
+
+Dans Ubuntu, crée un utilisateur avec sudo, puis lance le one-liner du README. À la fin, **ce qui suit efface la distribution** :
+
+```powershell
+wsl --unregister dotfiles-test
+```
 
 ## Procédure sur une machine vierge réelle
 
