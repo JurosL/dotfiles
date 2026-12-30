@@ -1,5 +1,5 @@
 {{- if and (eq .chezmoi.os "windows") (not .ci) (ne .machine "server") -}}
-# Upgrades every app known to winget, last so that a failure blocks nothing else.
+# Upgrades every app known to winget before new ones are installed. A failure is only reported.
 # Re-run when the package list changes: {{ .packages | toJson | sha256sum }}
 # Between two runs: just upgrade
 Write-Host '[upgrade] Upgrading all winget apps' -ForegroundColor Cyan

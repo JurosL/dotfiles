@@ -37,7 +37,7 @@ upgrade:
 # Upgrade every app and system package of the machine
 [linux]
 upgrade:
-    if command -v apt-get >/dev/null; then sudo apt-get update && sudo apt-get upgrade -y; else sudo dnf upgrade -y; fi
+    if command -v apt-get >/dev/null; then sudo apt-get update && sudo apt-get upgrade --with-new-pkgs -y; else sudo dnf upgrade -y; fi
     if command -v flatpak >/dev/null; then sudo flatpak update -y; fi
 
 # Check the health of chezmoi and mise

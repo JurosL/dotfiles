@@ -77,8 +77,11 @@
 - L'échec d'une application est signalé, mais ne bloque ni les outils CLI ni les dotfiles.
 - Termius est retenu plutôt que MobaXterm, qui n'existe que sous Windows.
 
-## ADR-014 : mise à jour des applications à la fin du bootstrap
+## ADR-014 : mise à jour du système et des applications avant l'installation
 
-- Décision : `run_onchange_after_40-upgrade-packages` lance `winget upgrade --all`, `apt-get upgrade` ou `dnf upgrade` (et Flatpak), ou `brew upgrade`. Il s'exécute au premier bootstrap et quand la liste de paquets change ; entre deux, `just upgrade`.
+- Décision : `run_onchange_before_05-upgrade-packages` lance `winget upgrade --all`, `apt-get update` puis `apt-get upgrade --with-new-pkgs`, ou `dnf upgrade` (et Flatpak), ou `brew upgrade`. Il passe avant `run_onchange_before_10-install-packages` : les nouveaux outils s'installent sur un système à jour. Il s'exécute au premier bootstrap et quand la liste de paquets change ; entre deux, `just upgrade`.
+- Sous Linux, noyau et versions mineures compris (Rocky 9.x vers la dernière 9.x). Un noyau mis à jour ne sert qu'après un redémarrage, laissé à l'utilisateur. Le passage à une version majeure (Ubuntu 24.04 vers 26.04, Fedora N vers N+1) reste manuel : il demande une sauvegarde et peut casser des dépôts tiers.
+- Windows Update est laissé de côté pour l'instant : sous Windows, seules les applications winget sont mises à jour.
+- Un échec est signalé sans bloquer la suite. Exception possible sous Windows : si winget met à jour PowerShell 7 ou Windows Terminal pendant qu'ils exécutent le bootstrap, la fenêtre peut se fermer ; relancer alors la même commande.
 - Il concerne toutes les applications connues du gestionnaire, pas seulement celles de ce dépôt. Pour en figer une sous Windows : `winget pin add --id <id>`.
 - Exclu en CI et sur les machines `server`, où une mise à jour non surveillée peut redémarrer des services.

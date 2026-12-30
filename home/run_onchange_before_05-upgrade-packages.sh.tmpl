@@ -1,6 +1,6 @@
 {{- if and (ne .chezmoi.os "windows") (not .ci) (ne .machine "server") -}}
 #!/bin/sh
-# Upgrades every system package, last so that a failure blocks nothing else.
+# Updates the OS and every package before new ones are installed. A failure is only reported.
 # Re-run when the package list changes: {{ .packages | toJson | sha256sum }}
 # Between two runs: just upgrade
 set -u
@@ -13,7 +13,8 @@ PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}"
 { brew update && brew upgrade; } || warn brew
 {{- else -}}
 if command -v apt-get >/dev/null 2>&1; then
-  { $SUDO apt-get update && $SUDO env DEBIAN_FRONTEND=noninteractive apt-get upgrade -y; } || warn apt
+  # --with-new-pkgs: without it, apt-get holds back new kernels.
+  { $SUDO apt-get update && $SUDO env DEBIAN_FRONTEND=noninteractive apt-get upgrade --with-new-pkgs -y; } || warn apt
 else
   $SUDO dnf upgrade -y || warn dnf
 fi
