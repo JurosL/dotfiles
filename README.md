@@ -56,9 +56,9 @@ Depuis un clone local : `./bootstrap.sh` ou `powershell -ExecutionPolicy Bypass 
     ├── .chezmoiignore               # fichiers exclus selon l'OS
     ├── .chezmoidata/packages.yaml   # paquets système par gestionnaire
     ├── run_onchange_before_00-*     # déchiffrement de l'identité age (une fois)
+    ├── run_onchange_before_05-*     # mise à jour du système et des applications
     ├── run_onchange_before_10-*     # paquets système (apt/dnf/brew/winget)
     ├── run_onchange_after_20-*      # mise install + raccordement du profil PowerShell
-    ├── run_onchange_after_40-*      # mise à jour des applications et paquets système
     ├── dot_zshrc, dot_bashrc        # shells POSIX
     ├── dot_gitconfig.tmpl           # Git (identité et helper par OS)
     ├── private_dot_ssh/config.tmpl  # client SSH (sans clé)
